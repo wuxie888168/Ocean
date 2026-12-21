@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ocean Marine - Interactive Website Prototype</title>
+<style>
+:root{--navy:#102f49;--blue:#174d70;--pale:#edf4f8;--line:#dce5eb;--ink:#203343;--muted:#718392;--green:#18794e;--amber:#a86a12}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 "Segoe UI",Arial,"Microsoft YaHei",sans-serif;color:var(--ink);background:#f4f7f9}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:9px 13px;background:var(--blue);color:white}
+button.secondary{background:white;color:var(--ink);border:1px solid var(--line)}
+button.small{padding:6px 9px;font-size:12px}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
+textarea{min-height:88px;resize:vertical}
+
+.site-header{background:var(--navy);color:white;position:sticky;top:0;z-index:20;box-shadow:0 2px 14px #0b223828}
+.header-inner{max-width:1440px;margin:0 auto;padding:0 22px;min-height:72px;display:flex;align-items:center;gap:18px}
+.brand-block{flex:none;cursor:pointer}
+.brand{font-size:20px;font-weight:800;letter-spacing:1.5px;line-height:1.1}
+.subbrand{font-size:10px;color:#c7d8e4;letter-spacing:.8px;margin-top:3px}
+.front-nav{display:none;flex:1;align-items:center;justify-content:center;gap:2px;min-width:0}
+.front-nav .nav{width:auto;padding:8px 11px;color:#d5e4ee;background:transparent;border-radius:8px;white-space:nowrap;font-size:13px;font-weight:500}
+.front-nav .nav:hover{background:rgba(255,255,255,.1);color:#fff;font-weight:500}
+.front-nav .nav.active{background:rgba(255,255,255,.14);color:#fff;font-weight:700;box-shadow:inset 0 -2px 0 #7ec8e8}
+.top-actions{display:flex;gap:8px;align-items:center;margin-left:auto;flex:none}
+.top-actions select{width:auto;min-width:110px;padding:8px 10px;background:#163a54;border-color:#2a5673;color:#fff}
+.btn-login{background:#fff;color:var(--navy);font-weight:700;padding:8px 14px}
+.btn-login.active-login{background:#7ec8e8;color:var(--navy)}
+.hamburger{display:none;background:transparent;border:1px solid #3a6580;color:#fff;padding:7px 11px}
+body.mode-front .front-nav{display:flex}
+body.mode-front .btn-login{display:inline-flex}
+body.mode-admin .front-nav,body.mode-admin .btn-login,body.mode-admin .hamburger{display:none}
+body.mode-admin .header-inner{justify-content:space-between}
+
+.shell{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-columns:230px 1fr;gap:18px}
+body.mode-front .shell{grid-template-columns:1fr;padding:22px 24px 28px}
+body.mode-front .sidebar{display:none}
+body.mode-front .main>.toolbar{display:none}
+body.mode-front .hero{margin-bottom:18px;min-height:280px;padding:48px 42px;border-radius:16px}
+body.mode-front .hero h2{font-size:38px;max-width:720px}
+
+.sidebar,.panel{background:white;border:1px solid var(--line);border-radius:14px}
+.sidebar{padding:12px;height:max-content;position:sticky;top:84px}
+.navgroup{font-size:11px;color:var(--muted);padding:12px 9px 5px;text-transform:uppercase}
+.nav{display:flex;width:100%;text-align:left;background:transparent;color:var(--ink);padding:9px;border-radius:8px;gap:9px;align-items:center}
+.sidebar .nav.active,.sidebar .nav:hover{background:var(--pale);color:var(--blue);font-weight:700}
+.main{min-width:0}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar h1{font-size:23px;margin:0}
+.panel{padding:18px;margin-bottom:14px}
+.panel.narrow{max-width:500px;margin-left:auto;margin-right:auto}
+.panel.narrow.wide{max-width:650px}
+.hero{background:linear-gradient(120deg,#10334d,#27617f);color:white;border-radius:14px;padding:34px;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px}
+.hero h2{font-size:32px;line-height:1.15;margin:0;max-width:650px}
+.hero p{color:#d6e5ee;max-width:620px}
+.hero button{width:auto}
+.hero small{opacity:.75}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#a9c8db;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile,.item{border:1px solid var(--line);border-radius:12px;padding:15px;background:white}
+.tile{cursor:pointer;transition:.15s}
+.tile:hover,.item:hover{border-color:#8eb2c8;box-shadow:0 4px 15px #193e5510}
+.tile .ico{font-size:24px}
+.tile h3,.item h3{margin:7px 0 4px}
+.muted{color:var(--muted)}
+.smalltext{font-size:12px}
+.pill{display:inline-block;border-radius:20px;padding:3px 9px;font-size:11px;background:#eaf1f5;color:#426176}
+.pill.green{background:#e7f5ed;color:var(--green)}
+.pill.amber{background:#fff4df;color:var(--amber)}
+.pill.red{background:#fdecec;color:#a33}
+.item{cursor:pointer}
+.item .fakeimg{height:120px;border-radius:9px;background:linear-gradient(135deg,#dce8ef,#b8cbd7);display:grid;place-items:center;color:#49677b;font-size:13px;margin-bottom:10px}
+.item .fakeimg span{font-size:30px}
+.item p{margin:7px 0;color:#536675}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.field{margin:11px 0}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#526675}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:13px}
+.stat b{display:block;font-size:25px}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:650px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}
+th{background:#f5f8fa;color:#526675}
+.detailimg{height:220px;border-radius:12px;background:linear-gradient(135deg,#173f5a,#7d9daf);display:grid;place-items:center;color:white;font-size:17px;margin:12px 0}
+.spec{background:#f4f7f9;border-radius:9px;padding:13px;margin:8px 0}
+.notice{padding:12px;border-radius:9px;background:#eef5f9;color:#34566b;margin:10px 0}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+.footer{padding:20px;text-align:center;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:#eef3f6;color:#3b5364}
+.tabs button.active{background:var(--blue);color:white}
+.modalback{position:fixed;inset:0;background:#0b2238a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:9}
+.modal{background:white;border-radius:14px;padding:20px;width:min(620px,100%);max-height:90vh;overflow:auto}
+.modalhead{display:flex;justify-content:space-between;align-items:center}
+.mobilebar{display:none}
+.mobile-nav-head{display:none}
+
+@media(max-width:1180px){
+  body.mode-front .front-nav{display:none;position:absolute;left:0;right:0;top:100%;background:#0d2a42;flex-direction:column;align-items:stretch;padding:10px 12px 14px;gap:4px;box-shadow:0 12px 24px #0b223840}
+  body.mode-front .front-nav.mobile-open{display:flex}
+  body.mode-front .front-nav .nav{width:100%;padding:12px 14px;text-align:left;border-radius:8px}
+  body.mode-front .hamburger{display:inline-flex;align-items:center}
+  body.mode-front .site-header{position:sticky}
+  .header-inner{position:relative}
+}
+@media(max-width:850px){
+  .shell{grid-template-columns:1fr;padding:10px}
+  body.mode-front .shell{padding:12px 10px 20px}
+  body.mode-front .hero{padding:28px 20px;min-height:220px}
+  body.mode-front .hero h2{font-size:28px}
+  body.mode-admin .sidebar{z-index:8;display:none;position:relative;top:auto;margin:0 0 12px;padding:9px;max-height:52vh;overflow:auto;box-shadow:0 8px 24px #17384b18}
+  body.mode-admin .sidebar.mobile-open{display:block}
+  body.mode-admin .sidebar .navgroup{display:block;padding:9px 8px 4px}
+  body.mode-admin .sidebar .nav{display:inline-flex;width:calc(50% - 5px);white-space:normal;vertical-align:top;margin:2px}
+  body.mode-admin .mobile-nav-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:72px;z-index:7}
+  .mobile-current{font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .main{width:100%;min-width:0}
+  .toolbar{align-items:flex-start}
+  .toolbar h1{overflow-wrap:anywhere}
+  .tablewrap{max-width:100%;overscroll-behavior-x:contain}
+  .panel,.tile,.item{min-width:0}
+  .actions button{min-height:42px}
+  input,textarea,select{min-height:42px;font-size:16px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .header-inner{padding:10px 14px;min-height:64px;gap:10px}
+  .brand{font-size:18px}
+}
+@media(max-width:520px){
+  body{font-size:14px}
+  .header-inner{flex-wrap:wrap;gap:8px;padding:10px 12px}
+  .brand-block{flex:1}
+  .top-actions{width:100%;margin-left:0}
+  .top-actions select{max-width:none;flex:1;min-width:105px}
+  .btn-login{flex:1;justify-content:center}
+  .hamburger{margin-left:auto}
+  .shell,body.mode-front .shell{padding:8px}
+  .mobile-nav-head{padding:8px 10px}
+  body.mode-admin .sidebar .nav{width:100%;padding:11px}
+  .toolbar{margin-bottom:10px}
+  .toolbar h1{font-size:19px}
+  .toolbar .pill{font-size:10px}
+  .hero,body.mode-front .hero{padding:20px 16px;min-height:190px}
+  .hero h2,body.mode-front .hero h2{font-size:23px}
+  .hero p{font-size:13px}
+  .grid,.grid.two,.stats{grid-template-columns:1fr}
+  .stat{padding:11px}
+  .stat b{font-size:22px}
+  .panel{padding:12px;border-radius:11px}
+  .item{padding:12px}
+  .item .fakeimg{height:150px}
+  .detailimg{height:180px}
+  .actions{gap:7px}
+  .actions button{flex:1 1 130px}
+  .modalback{padding:8px}
+  .modal{padding:14px;max-height:94vh}
+  th,td{padding:9px;font-size:12px}
+  .footer{padding:16px 8px}
+}
+@media(max-width:360px){
+  .brand{font-size:16px}
+  .hero h2,body.mode-front .hero h2{font-size:21px}
+  .top-actions select{min-width:90px}
+}
+</style></head>
+<body class="mode-front">
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand-block" onclick="go(mode==='front'?'首页':'数据总览')" role="button" tabindex="0">
+      <div class="brand">OCEAN MARINE</div>
+      <div class="subbrand" id="subbrand">GLOBAL MARINE SOLUTIONS</div>
+    </div>
+    <nav class="front-nav" id="frontNav" aria-label="Website"></nav>
+    <div class="top-actions">
+      <select id="lang" aria-label="Language"><option value="EN">English</option><option value="CN">简体中文</option><option value="TL">Filipino</option></select>
+      <button class="btn-login" id="loginBtn" onclick="go('会员登录')">会员登录</button>
+      <button id="modeBtn">切换后台</button>
+      <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="打开菜单">☰</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-nav-head"><button class="secondary" id="mobileMenuBtn" onclick="toggleMobileNav()">☰ 菜单</button><span class="mobile-current" id="mobileCurrent">首页</span></div>
+<div class="shell"><aside class="sidebar" id="sidebar"></aside><main class="main"><div class="toolbar"><h1 id="pageTitle">首页</h1><span class="pill green">本地交互原型 · V1.3</span></div><div id="content"></div><div class="footer">Ocean Marine Prototype · 示例数据仅供演示，尚未连接 Laravel / MySQL / 邮件及文件上传服务。</div></main></div>
+<div class="modalback" id="modal"><div class="modal"><div class="modalhead"><h2 id="modalTitle">编辑内容</h2><button class="secondary" onclick="closeModal()">关闭</button></div><div id="modalBody"></div></div></div>
+<script>
+const $=s=>document.querySelector(s);
+let mode='front',page='首页',lang='EN',selected=null,records=[
+{id:'SHIP-001',type:'船舶',name:'Ocean Cargo Vessel',sub:'Cargo Vessel · 2020',status:'已发布',description:'适用于国际货运的多用途货船，支持租赁及出售业务咨询。',spec:'Length 120 m · Beam 20 m · Draft 7.5 m · 8,500 GT',price:'Contact for Price',image:'船舶封面图待上传'},
+{id:'SHIP-002',type:'船舶',name:'Offshore Support Vessel',sub:'Support Vessel · 2019',status:'草稿',description:'海上工程支持船舶示例资料。',spec:'Length 85 m · Beam 18 m · 参数待确认',price:'Request a Quote',image:'船舶封面图待上传'},
+{id:'SRV-001',type:'维修服务',name:'Hull Repair & Maintenance',sub:'船体维修与保养',status:'已发布',description:'提供船体检查、焊接维修、表面处理及维护服务。',spec:'Inspection · Welding · Coating · Maintenance',price:'Request a Quote',image:'施工现场图待上传'},
+{id:'SRV-002',type:'维修服务',name:'Marine Engine Service',sub:'主机及辅机维修',status:'已发布',description:'主机、辅机检查、维修和零配件更换。',spec:'Engine inspection · Parts replacement · Testing',price:'Request a Quote',image:'维修设备图待上传'},
+{id:'PRD-001',type:'商品',name:'Marine Engine Parts',sub:'发动机配件',status:'已发布',description:'适用于船舶主机和辅机维护的配件产品目录。',spec:'Brand: OEM / Model: Multiple / Specs: To confirm',price:'Request a Quote',image:'商品主图待上传'},
+{id:'PRD-002',type:'商品',name:'Navigation Equipment',sub:'航海导航设备',status:'待配置',description:'导航、通信和监测类设备。',spec:'型号及参数待补充',price:'Request a Quote',image:'商品主图待上传'},
+{id:'CASE-001',type:'工程案例',name:'Vessel Maintenance Project',sub:'Philippines · 2026',status:'草稿',description:'船舶检修与维护项目示例。正式发布前补充真实施工资料。',spec:'Inspection · Repair · Maintenance',price:'项目案例',image:'项目现场图片待上传'},
+{id:'NEWS-001',type:'新闻',name:'Ocean Marine Service Update',sub:'Company News · 2026-12-20',status:'草稿',description:'公司服务动态新闻示例，待填写真实正文。',spec:'作者：Editorial Team · 分类：Company News',price:'阅读文章',image:'新闻封面待上传'}
+];
+let members=[['MB-0001','Michael Santos','michael@example.com','2026-12-18','正常'],['MB-0002','John Williams','john@example.com','2026-12-16','正常'],['MB-0003','David Chen','david@example.com','2026-12-12','已禁用'],['MB-0004','Maria Cruz','maria@example.com','2026-12-10','正常'],['MB-0005','James Miller','james@example.com','2026-12-08','正常']];
+let inquiries=[['INQ-20261220-0001','Michael Santos','Ocean Cargo Vessel','michael@example.com','2026-12-20','New'],['INQ-20261220-0002','John Williams','Hull Repair & Maintenance','john@example.com','2026-12-19','Processing'],['INQ-20261219-0003','David Chen','Marine Engine Parts','david@example.com','2026-12-19','Quoted']];
+const frontNav=['首页','船舶','维修服务','船舶用品','工程案例','新闻资讯','关于我们','联系我们'];
+const adminNav=['数据总览','网站基本设置','首页装修','船舶管理','维修服务管理','商品管理','工程案例管理','媒体资源管理','新闻资讯管理','客户询价管理','会员管理','多语言管理','用户权限管理','会员访问权限'];
+const config={
+'网站基本设置':['网站名称|Ocean Marine','英文品牌名|Ocean Marine','网站副标题|Global Marine Solutions','公司邮箱|sales@oceanmarine.example','联系电话|+63 2 8000 1234','WhatsApp|+63 917 000 0000','公司地址|Manila, Philippines','SEO 标题|Ocean Marine | Ships & Marine Services'],
+'首页装修':['主 Banner 标题|Your Trusted Marine Partner','副标题|Ship Sales · Marine Repair · Marine Products','主按钮|Explore Our Ships','按钮链接|/en/ships','业务入口|Ships / Marine Services / Marine Products','推荐船舶|Ocean Cargo Vessel','推荐服务|Hull Repair & Maintenance','推荐商品|Marine Engine Parts','联系区域|Manila · Email · WhatsApp'],
+'维修服务管理':['服务名称|Hull Repair & Maintenance','服务编号|SRV-001','服务分类|Hull Repair','服务简介|Professional hull inspection and repair services.','服务范围|Hull inspection / Welding / Coating','适用对象|Cargo / Offshore / Passenger Vessels','服务区域|Philippines and International','服务周期|Subject to inspection'],
+'商品管理':['商品名称|Marine Engine Parts','商品编号|PRD-001','商品分类|Engine Spare Parts','品牌|OEM / Compatible','型号|MEP-Series','规格|Multiple Specifications','产品介绍|Marine engine spare parts for professional vessel maintenance.','参考价格|Request a Quote'],
+'工程案例管理':['项目名称|Vessel Maintenance Project','项目编号|CASE-2026-001','项目地点|Philippines','项目类型|Vessel Maintenance','项目时间|December 2026','施工内容|Inspection / Repair / Maintenance','项目状态|Completed'],
+'媒体资源管理':['文件名称|ocean-cargo-cover.jpg','媒体类型|Image','所属模块|Ships','建议格式|JPG / PNG / WebP / MP4','图片尺寸|1920 × 1080 px','替代文字|Ocean Cargo Vessel','文件状态|待上传示例'],
+'新闻资讯管理':['新闻标题|Ocean Marine Expands Marine Service Capabilities','文章编号|NEWS-2026-001','新闻分类|Company News','发布日期|2026-12-20','作者|Ocean Marine Editorial Team','摘要|Updates on our marine service capabilities.','正文|请填写新闻正文、图片及相关内容。','封面图片|news-cover.jpg（待上传示例）'],
+'多语言管理':['默认语言|English (en)','语言 2|简体中文 (zh-CN)','语言 3|Filipino (tl)','语言 URL|/en/ships','缺失翻译处理|显示默认语言内容并提示待翻译'],
+'用户权限管理':['角色 1|Administrator','角色 2|Editor','角色 3|Customer Service','管理员权限|所有模块管理','编辑权限|内容管理、媒体管理','客服权限|询价处理、会员查询'],
+'会员访问权限':['启用会员登录|Enabled','开放邮箱注册|Enabled','邮箱验证码|Enabled','强制登录|Disabled','游客查看船舶|允许','游客查看商品|允许','游客提交询价|允许 / 可配置','会员中心|需要登录']
+};
+function toggleMobileNav(){
+  if(mode==='front'){
+    const n=document.getElementById('frontNav');
+    if(n)n.classList.toggle('mobile-open');
+    return;
+  }
+  const s=document.getElementById('sidebar');
+  if(s)s.classList.toggle('mobile-open');
+}
+function closeMobileNav(){
+  const n=document.getElementById('frontNav');
+  const s=document.getElementById('sidebar');
+  if(n)n.classList.remove('mobile-open');
+  if(s)s.classList.remove('mobile-open');
+}
+function nav(){
+  document.body.className='mode-'+mode;
+  const sub=$('#subbrand');
+  if(sub)sub.textContent=mode==='front'?'GLOBAL MARINE SOLUTIONS':'MARINE BUSINESS MANAGEMENT PLATFORM';
+  const login=$('#loginBtn');
+  if(login) login.classList.toggle('active-login',page==='会员登录');
+  const fn=$('#frontNav');
+  const sb=$('#sidebar');
+  if(mode==='front'){
+    fn.innerHTML=frontNav.map(x=>`<button class="nav ${x===page?'active':''}" onclick="go('${x}')">${x}</button>`).join('');
+    sb.innerHTML='';
+  }else{
+    fn.innerHTML='';
+    sb.innerHTML='<div class="navgroup">Administration</div>'+adminNav.map(x=>`<button class="nav ${x===page?'active':''}" onclick="go('${x}')">${icon(x)} ${x}</button>`).join('');
+  }
+}
+function icon(x){return ({'首页':'⌂','船舶':'⚓','维修服务':'⚒','船舶用品':'▣','工程案例':'▤','新闻资讯':'▧','关于我们':'◎','联系我们':'✉','会员登录':'♙','数据总览':'▦','网站基本设置':'⚙','首页装修':'▧','船舶管理':'⚓','维修服务管理':'⚒','商品管理':'▣','工程案例管理':'▤','媒体资源管理':'▧','新闻资讯管理':'▤','客户询价管理':'✉','会员管理':'♙','多语言管理':'文','用户权限管理':'♧','会员访问权限':'▣'})[x]||'•'}
+function go(p){page=p;selected=null;nav();render();closeMobileNav();}
+function toast(t){$('#content').insertAdjacentHTML('afterbegin',`<div class="notice">${t}</div>`)}
+function itemCard(r){return `<article class="item" onclick="detail('${r.id}')"><div class="fakeimg"><div><span>${r.type==='船舶'?'⚓':r.type==='维修服务'?'⚒':r.type==='商品'?'▣':'▤'}</span><br>${r.image}</div></div><span class="pill ${r.status==='已发布'?'green':'amber'}">${r.status}</span><h3>${r.name}</h3><div class="muted smalltext">${r.sub}</div><p>${r.description}</p><b>${r.price}</b><div class="smalltext" style="color:#17628c;margin-top:8px">整张卡片可点击查看详情 →</div></article>`}
+function detail(id){selected=records.find(r=>r.id===id);render();}
+function render(){nav();$('#pageTitle').textContent=selected?selected.name:page;const mc=document.getElementById('mobileCurrent');if(mc)mc.textContent=selected?selected.name:page;let c=$('#content');if(selected){c.innerHTML=`<button class="secondary" onclick="selected=null;render()">← 返回列表</button><div class="panel"><span class="pill green">独立详情页 · /${lang.toLowerCase()}/${selected.type==='船舶'?'ships':selected.type==='维修服务'?'services':selected.type==='商品'?'products':selected.type==='工程案例'?'projects':'news'}/${selected.id.toLowerCase()}</span><h1>${selected.name}</h1><div class="muted">${selected.sub}</div><div class="detailimg">⚓<br>${selected.image} · 图片 / 视频图库</div><h3>详细介绍</h3><p>${selected.description}</p><h3>技术参数 / 服务规格</h3><div class="spec">${selected.spec}</div><h3>业务状态及询价</h3><p>${selected.price}　<span class="pill">${selected.status}</span></p><button onclick="go('联系我们')">Request a Quote / 联系我们</button><h3 style="margin-top:25px">相关推荐</h3><div class="grid">${records.filter(r=>r.type===selected.type&&r.id!==selected.id).map(itemCard).join('')||'<div class="muted">暂无相关推荐</div>'}</div></div>`;return}
+if(mode==='front'){renderFront(c);return}renderAdmin(c);}
+function renderFront(c){if(page==='首页'){c.innerHTML=`<section class="hero"><span class="eyebrow">GLOBAL MARINE SOLUTIONS</span><h2>Your Trusted Marine Partner</h2><p>Ship Sales & Charter · Marine Repair · Marine Products</p><button onclick="go('船舶')">Explore Our Ships →</button><small>Banner 图片 / 视频区域示例 · PC 1920×700 · Mobile 750×1000</small></section><div class="panel"><h2>Our Core Services</h2><div class="grid">${[['船舶','Ships for Sale & Charter','⚓'],['维修服务','Marine Repair','⚒'],['船舶用品','Marine Products','▣']].map(x=>`<div class="tile" onclick="go('${x[0]}')"><div class="ico">${x[2]}</div><h3>${x[1]}</h3><span class="muted">Explore more →</span></div>`).join('')}</div></div>${['船舶','维修服务','商品','工程案例','新闻'].map(t=>`<div class="panel"><h2>${t==='商品'?'Marine Products':t}</h2><div class="grid">${records.filter(r=>r.type===t).slice(0,3).map(itemCard).join('')}</div></div>`).join('')}<div class="panel"><h2>About Ocean Marine</h2><p>Ocean Marine 提供船舶租售、维修保养及船舶用品综合服务。</p><button onclick="go('联系我们')">Contact Us</button></div>`;return}
+if(['船舶','维修服务','船舶用品','工程案例','新闻资讯'].includes(page)){let type={'船舶':'船舶','维修服务':'维修服务','船舶用品':'商品','工程案例':'工程案例','新闻资讯':'新闻'}[page];c.innerHTML=`<div class="panel"><h2>${page}</h2><p class="muted">点击卡片任意位置进入独立详情页。</p><div class="grid">${records.filter(r=>r.type===type).map(itemCard).join('')}</div></div>`;return}
+if(page==='会员登录'){c.innerHTML=`<div class="panel narrow"><h2>Member Login</h2><div class="field"><label>Email</label><input placeholder="Email address"></div><div class="field"><label>Password</label><input type="password" placeholder="Password"></div><div class="field"><label>Email verification code</label><input placeholder="Verification code"></div><button onclick="alert('演示登录：正式版接入邮箱验证码及账号认证')">Sign In</button> <button class="secondary" onclick="go('会员注册')">Register</button> <button class="secondary" onclick="go('忘记密码')">Forgot Password</button></div>`;return}
+if(page==='联系我们'){c.innerHTML=`<div class="panel narrow wide"><h2>Contact Our Team</h2><p>咨询船舶租售、维修服务或商品采购。</p>${['姓名','公司名称','国家 / 地区','联系电话','WhatsApp','邮箱'].map(x=>`<div class="field"><label>${x}</label><input placeholder="${x}"></div>`).join('')}<div class="field"><label>需求描述</label><textarea placeholder="请描述您的需求"></textarea></div><button onclick="alert('表单提交演示：正式版将生成询价编号并进入后台')">Submit Inquiry</button></div>`;return}
+c.innerHTML=`<div class="panel"><h2>${page}</h2><p>Ocean Marine 提供船舶租售、维修保养及船舶用品综合服务。</p></div>`}
+function renderAdmin(c){if(page==='数据总览'){c.innerHTML=`<div class="stats">${[['船舶总数','28'],['维修服务','16'],['商品总数','126'],['待处理询价',inquiries.filter(x=>x[5]==='New').length],['会员总数',members.length],['新闻资讯','32']].map(x=>`<div class="stat"><span class="muted">${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><div class="panel"><h2>最近询价</h2>${inquiries.map(q=>`<p><b>${q[0]}</b> · ${q[1]} · ${q[2]} · ${q[5]}</p>`).join('')}</div>`;return}
+if(page==='会员管理'){c.innerHTML=`<div class="stats">${[['总会员',members.length],['正常',members.filter(x=>x[4]==='正常').length],['已禁用',members.filter(x=>x[4]==='已禁用').length]].map(x=>`<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><div class="panel"><div class="toolbar"><input id="memberSearch" placeholder="搜索编号、姓名或邮箱" oninput="memberTable()" style="max-width:350px"><select id="memberFilter" onchange="memberTable()" style="max-width:150px"><option>全部</option><option>正常</option><option>已禁用</option></select></div><div class="tablewrap"><table><thead><tr><th>会员编号</th><th>姓名</th><th>邮箱</th><th>注册时间</th><th>会员类型</th><th>状态</th><th>操作</th></tr></thead><tbody id="memberBody"></tbody></table></div><p class="muted smalltext">每页建议 20 条 · 支持分页、注册时间排序、批量操作和 Excel 导出。</p></div>`;memberTable();return}
+if(page==='客户询价管理'){c.innerHTML=`<div class="panel"><h2>客户询价记录</h2><div class="tablewrap"><table><thead><tr><th>询价编号</th><th>客户</th><th>询价对象</th><th>邮箱</th><th>日期</th><th>状态</th></tr></thead><tbody>${inquiries.map((q,i)=>`<tr><td>${q[0]}</td><td>${q[1]}</td><td>${q[2]}</td><td>${q[3]}</td><td>${q[4]}</td><td><select onchange="inquiries[${i}][5]=this.value">${['New','Processing','Quoted','Negotiating','Completed','Closed'].map(s=>`<option ${q[5]===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div></div>`;return}
+if(page==='首页装修'){c.innerHTML=`<div class="panel"><h2>首页内容区域</h2><p class="muted">以下区域可在后台配置；示例内容尚需替换为真实资料。</p>${[['品牌 LOGO','Ocean Marine · SVG / PNG'],['Banner 轮播','Your Trusted Marine Partner · PC 1920×700 · Mobile 750×1000'],['业务入口','Ships / Marine Services / Marine Products'],['推荐船舶','Ocean Cargo Vessel · 自动读取或手动选择'],['推荐维修服务','Hull Repair & Maintenance'],['推荐商品','Marine Engine Parts'],['工程案例','Vessel Maintenance Project · 图片待上传'],['新闻资讯','自动读取最新已发布文章'],['联系区域','Manila · Email · WhatsApp']].map(x=>`<div class="field"><label>${x[0]}</label><input value="${x[1]}"></div>`).join('')}<button onclick="alert('首页配置演示已保存')">保存首页配置</button></div>`;return}
+if(['船舶管理','维修服务管理','商品管理','工程案例管理','新闻资讯管理'].includes(page)){let type={'船舶管理':'船舶','维修服务管理':'维修服务','商品管理':'商品','工程案例管理':'工程案例','新闻资讯管理':'新闻'}[page];c.innerHTML=`<div class="panel"><div class="toolbar"><input id="recordSearch" placeholder="搜索编号或名称" oninput="recordTable('${type}')" style="max-width:320px"><button onclick="newRecord('${type}')">＋ 新增内容</button></div><div id="recordList" class="grid">${records.filter(r=>r.type===type).map(r=>`<article class="item" onclick="editRecord('${r.id}')"><span class="pill">${r.status}</span><h3>${r.name}</h3><p>${r.id} · ${r.sub}</p><span class="muted smalltext">查看 / 编辑 →</span></article>`).join('')}</div></div>`;return}
+if(config[page]){c.innerHTML=`<div class="panel"><h2>${page}</h2><p class="muted">以下为预置配置实例，可直接修改演示字段。</p>${config[page].map(x=>{let a=x.split('|');return `<div class="field"><label>${a[0]}</label><input value="${a[1].replace(/"/g,'&quot;')}"></div>`}).join('')}<div class="notice">尚未配置的真实资料请标记为“待配置”，不要把示例内容直接发布到正式网站。</div><button onclick="alert('当前为本地演示，表单修改仅保留在页面中。正式版将保存到数据库。')">保存配置</button></div>`;return}
+c.innerHTML=`<div class="panel"><h2>${page}</h2><p>模块配置示例及说明。</p></div>`}
+function memberTable(){let body=$('#memberBody');if(!body)return;let s=($('#memberSearch')?.value||'').toLowerCase(),f=$('#memberFilter')?.value||'全部';body.innerHTML=members.filter(m=>(f==='全部'||m[4]===f)&&m.slice(0,3).some(v=>v.toLowerCase().includes(s))).map((m,i)=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td>Standard</td><td><span class="pill ${m[4]==='正常'?'green':'red'}">${m[4]}</span></td><td><button class="small secondary" onclick="alert('会员详情：${m[1]}\\n邮箱：${m[2]}')">详情</button> <button class="small" onclick="members[${members.indexOf(m)}][4]=members[${members.indexOf(m)}][4]==='正常'?'已禁用':'正常';memberTable()">切换状态</button></td></tr>`).join('')}
+function recordTable(type){let s=($('#recordSearch')?.value||'').toLowerCase();$('#recordList').innerHTML=records.filter(r=>r.type===type&&(r.name+' '+r.id).toLowerCase().includes(s)).map(r=>`<article class="item" onclick="editRecord('${r.id}')"><span class="pill">${r.status}</span><h3>${r.name}</h3><p>${r.id} · ${r.sub}</p><span class="muted smalltext">查看 / 编辑 →</span></article>`).join('')}
+function editRecord(id){let r=records.find(x=>x.id===id);openEditor(r)}
+function newRecord(type){openEditor({id:type.toUpperCase()+'-NEW',type,name:'新建示例内容',sub:'待填写分类',status:'草稿',description:'请填写详细介绍。',spec:'参数待补充',price:'Request a Quote',image:'媒体待上传'},true)}
+function openEditor(r,isNew=false){$('#modalTitle').textContent=(isNew?'新增':'编辑')+r.type+'资料';$('#modalBody').innerHTML=`<form id="editForm">${[['name','名称'],['sub','分类 / 副标题'],['description','详细介绍'],['spec','参数 / 规格'],['price','价格 / 询价文案'],['image','图片 / 视频说明']].map(([k,l])=>`<div class="field"><label>${l}</label>${k==='description'||k==='spec'?`<textarea name="${k}">${r[k]||''}</textarea>`:`<input name="${k}" value="${(r[k]||'').replace(/"/g,'&quot;')}">`}</div>`).join('')}<div class="field"><label>内容状态</label><select name="status">${['已发布','草稿','待配置','已停用'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select></div><button>保存演示资料</button></form>`;$('#editForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));if(isNew)records.push({...r,...d});else Object.assign(r,d);closeModal();render()};$('#modal').style.display='flex'}
+function closeModal(){$('#modal').style.display='none'}
+$('#modeBtn').onclick=()=>{mode=mode==='front'?'admin':'front';page=mode==='front'?'首页':'数据总览';selected=null;$('#modeBtn').textContent=mode==='front'?'切换后台':'切换前台';closeMobileNav();render()};
+$('#lang').onchange=e=>{lang=e.target.value;render()};
+document.addEventListener('click',e=>{if(!e.target.closest('.site-header'))closeMobileNav()});
+render();
+</script></body></html>

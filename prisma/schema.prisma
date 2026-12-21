@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMINISTRATOR
+  EDITOR
+  CUSTOMER_SERVICE
+}
+
+enum ContentType {
+  SHIP
+  SERVICE
+  PRODUCT
+  CASE
+  NEWS
+}
+
+enum ContentStatus {
+  PUBLISHED
+  DRAFT
+  PENDING
+  DISABLED
+}
+
+enum MemberStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum InquiryStatus {
+  NEW
+  PROCESSING
+  QUOTED
+  NEGOTIATING
+  COMPLETED
+  CLOSED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Member {
+  id           String       @id @default(cuid())
+  code         String       @unique
+  name         String
+  email        String       @unique
+  passwordHash String
+  status       MemberStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  inquiries    Inquiry[]
+}
+
+model Content {
+  id           String               @id @default(cuid())
+  code         String               @unique
+  slug         String               @unique
+  type         ContentType
+  status       ContentStatus        @default(DRAFT)
+  name         String
+  subtitle     String               @default("")
+  description  String               @db.Text
+  spec         String               @db.Text
+  priceLabel   String               @default("Request a Quote")
+  imageNote    String               @default("")
+  coverUrl     String?
+  featured     Boolean              @default(false)
+  sortOrder    Int                  @default(0)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  translations ContentTranslation[]
+}
+
+model ContentTranslation {
+  id          String  @id @default(cuid())
+  contentId   String
+  locale      String
+  name        String
+  subtitle    String  @default("")
+  description String  @db.Text
+  spec        String  @db.Text
+  priceLabel  String  @default("")
+  content     Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, locale])
+}
+
+model Inquiry {
+  id         String        @id @default(cuid())
+  code       String        @unique
+  name       String
+  company    String        @default("")
+  country    String        @default("")
+  phone      String        @default("")
+  whatsapp   String        @default("")
+  email      String
+  message    String        @db.Text
+  targetName String        @default("")
+  targetCode String        @default("")
+  memberId   String?
+  member     Member?       @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  status     InquiryStatus @default(NEW)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  filename  String
+  url       String
+  mimeType  String
+  size      Int
+  altText   String   @default("")
+  module    String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String @db.LongText
+}
