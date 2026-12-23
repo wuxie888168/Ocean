@@ -24,10 +24,19 @@ export default async function AuctionDetailPage({ params }: { params: Promise<{ 
     include: { shipType: true, bids: { orderBy: { createdAt: "desc" }, take: 10, include: { member: true } } },
   });
   if (!lot) notFound();
+  const application = member
+    ? await prisma.auctionApplication.findUnique({
+        where: { lotId_memberId: { lotId: lot.id, memberId: member.memberId } },
+      })
+    : null;
+  const title =
+    locale === "CN"
+      ? `竞价：${lot.dwt ?? ""}吨${shipTypeName(lot.shipType, locale)}`
+      : lot.title;
   return (
     <div className="shell">
       <div className="panel">
-        <h1>{lot.title}</h1>
+        <h1>{title}</h1>
         <p>
           {dict.cols.auctionNo}: {lot.code} · {dict.listingStatus[lot.status as keyof typeof dict.listingStatus] || lot.status}
         </p>
@@ -45,7 +54,7 @@ export default async function AuctionDetailPage({ params }: { params: Promise<{ 
           </tbody>
         </table>
         <p>{lot.remarks}</p>
-        <AuctionActions dict={dict} code={lot.code} loggedIn={!!member} />
+        <AuctionActions dict={dict} code={lot.code} loggedIn={!!member} applicationStatus={application?.status} />
         <h3>{dict.myAuctions}</h3>
         {lot.bids.map((bid) => (
           <p key={bid.id}>

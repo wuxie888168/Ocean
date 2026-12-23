@@ -14,9 +14,13 @@ export async function POST(request: Request) {
     return ok({
       sent: true,
       delivered: mail.delivered,
-      preview: process.env.NODE_ENV !== "production" ? mail.preview : undefined,
+      preview: mail.delivered ? undefined : mail.preview,
     });
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "Failed to send code");
+    const message = error instanceof Error ? error.message : "Failed to send code";
+    if (message.includes("ECONNREFUSED") || message.includes("max retries")) {
+      return fail("Verification service is unavailable. Please start Redis and try again.", 503);
+    }
+    return fail(message);
   }
 }

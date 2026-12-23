@@ -28,7 +28,7 @@ export default async function RecordPage({
       <h1>{dict.nav.record}</h1>
       <div className="type-tabs">
         <Link href="/record" className={!scope ? "active" : ""}>
-          ALL
+          {dict.all}
         </Link>
         <Link href="/record?scope=DOMESTIC" className={scope === "DOMESTIC" ? "active" : ""}>
           {dict.domestic}

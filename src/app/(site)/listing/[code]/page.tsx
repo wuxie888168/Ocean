@@ -28,7 +28,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
       <div className="panel">
         <h1>{item.title}</h1>
         <p className="muted">
-          {dict.fields.saleNo}: {item.code} · {item.viewCount} views
+          {dict.fields.saleNo}: {item.code} · {item.viewCount} {dict.views}
         </p>
         <div className="price-mask">{item.price}</div>
         <p className="muted">{dict.maskedHint}</p>
@@ -62,7 +62,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             </table>
             <h3>{dict.certificates}</h3>
             <p>
-              Class cert: {item.hasClassCert ? dict.yes : dict.no} · GA: {item.hasGa ? dict.yes : dict.no} · Ownership:{" "}
+              {dict.classCert}: {item.hasClassCert ? dict.yes : dict.no} · {dict.gaDrawing}: {item.hasGa ? dict.yes : dict.no} · {dict.ownershipCert}:{" "}
               {item.hasOwnership ? dict.yes : dict.no}
             </p>
             <h3>{dict.remarks}</h3>

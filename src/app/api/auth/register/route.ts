@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const password = body.password || "";
   if (!name || !email || password.length < 6) return fail("Name, email and password (6+) are required");
   if (access.emailCodeEnabled) {
-    const valid = await consumeEmailCode(email, "register", body.code || "");
+    const valid = await consumeEmailCode(email, "register", (body.code || "").trim());
     if (!valid) return fail("Invalid verification code");
   }
   const exists = await prisma.member.findUnique({ where: { email } });

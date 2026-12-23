@@ -9,6 +9,9 @@ export function getRedis() {
       maxRetriesPerRequest: 3,
       lazyConnect: false,
     });
+    globalForRedis.redis.on("error", (error) => {
+      console.error("[redis]", error.message);
+    });
   }
   return globalForRedis.redis;
 }

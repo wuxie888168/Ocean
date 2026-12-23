@@ -14,6 +14,8 @@ export function FilterBar({
 }) {
   return (
     <form className="panel" action={action} method="get">
+      {values.kind ? <input type="hidden" name="kind" value={values.kind} /> : null}
+      {values.scope ? <input type="hidden" name="scope" value={values.scope} /> : null}
       <div className="filter-bar">
         <input name="q" placeholder={dict.searchPlaceholder} defaultValue={values.q || ""} />
         <select name="type" defaultValue={values.type || ""}>

@@ -115,17 +115,24 @@ export function cookieOptions() {
 }
 
 export async function issueEmailCode(email: string, purpose: string) {
-  const redis = getRedis();
-  const rateKey = `verify:rate:${purpose}:${email.toLowerCase()}`;
-  const limited = await redis.get(rateKey);
-  if (limited) {
-    throw new Error("Please wait before requesting another code");
+  try {
+    const redis = getRedis();
+    const rateKey = `verify:rate:${purpose}:${email.toLowerCase()}`;
+    const limited = await redis.get(rateKey);
+    if (limited) {
+      throw new Error("Please wait before requesting another code");
+    }
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    await redis.set(`verify:${purpose}:${email.toLowerCase()}`, code, "EX", CODE_TTL_SECONDS);
+    await redis.set(rateKey, "1", "EX", CODE_RATE_SECONDS);
+    const mail = await sendVerificationEmail(email, code, purpose);
+    return mail;
+  } catch (error) {
+    if (error instanceof Error && error.message === "Please wait before requesting another code") {
+      throw error;
+    }
+    throw new Error("Verification service is unavailable. Please start Redis and try again.");
   }
-  const code = String(Math.floor(100000 + Math.random() * 900000));
-  await redis.set(`verify:${purpose}:${email.toLowerCase()}`, code, "EX", CODE_TTL_SECONDS);
-  await redis.set(rateKey, "1", "EX", CODE_RATE_SECONDS);
-  const mail = await sendVerificationEmail(email, code, purpose);
-  return mail;
 }
 
 export async function consumeEmailCode(email: string, purpose: string, code: string) {

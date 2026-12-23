@@ -7,7 +7,7 @@ import { shipTypeName } from "@/lib/ship-types";
 
 export default async function SellPage() {
   const member = await getMemberSession();
-  if (!member) redirect("/login");
+  if (!member) redirect("/login?next=/sell");
   const locale = await getLocale();
   const dict = t(locale);
   const types = await prisma.shipType.findMany({ where: { parentId: { not: null } }, orderBy: { nameEn: "asc" } });

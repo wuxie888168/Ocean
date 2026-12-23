@@ -10,12 +10,17 @@ export default async function MemberPage() {
   const dict = t(await getLocale());
   const member = await prisma.member.findUnique({ where: { id: session.memberId } });
   if (!member) redirect("/login");
+  const inquiries = await prisma.inquiry.findMany({
+    where: { OR: [{ memberId: member.id }, { email: member.email }] },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+  });
   return (
     <div className="shell">
       <div className="panel">
         <h1>{dict.memberTitle}</h1>
         <p>
-          {member.name} · {member.email} · {member.code} · {dict.memberLevel[member.level]} · {member.kycStatus}
+          {member.name} · {member.email} · {member.code} · {dict.memberLevel[member.level]} · {dict.kycStatus[member.kycStatus]}
         </p>
         <div className="member-nav">
           <Link href="/member/listings">{dict.myListings}</Link>
@@ -25,6 +30,33 @@ export default async function MemberPage() {
           <Link href="/sell">{dict.sellShips}</Link>
           <Link href="/buy">{dict.buyShips}</Link>
         </div>
+        <h3>{dict.myInquiries}</h3>
+        {inquiries.length ? (
+          <div className="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>{dict.fields.title}</th>
+                  <th>{dict.statusLabel}</th>
+                  <th>{dict.cols.date}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {inquiries.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.code}</td>
+                    <td>{row.targetName || "-"}</td>
+                    <td>{row.status}</td>
+                    <td>{row.createdAt.toISOString().slice(0, 10)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="empty">{dict.empty}</div>
+        )}
       </div>
     </div>
   );

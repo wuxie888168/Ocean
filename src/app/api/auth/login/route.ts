@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   }
   if (member.status !== "ACTIVE") return fail("This account is disabled", 403);
   if (access.emailCodeEnabled) {
-    const valid = await consumeEmailCode(email, "login", body.code || "");
+    const valid = await consumeEmailCode(email, "login", (body.code || "").trim());
     if (!valid) return fail("Invalid verification code");
   }
   const sessionId = await createMemberSession(member);

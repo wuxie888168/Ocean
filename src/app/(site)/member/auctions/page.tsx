@@ -15,14 +15,26 @@ export default async function MemberAuctionsPage() {
     <div className="shell">
       <div className="panel">
         <h1>{dict.myAuctions}</h1>
-        <h3>Applications</h3>
-        {apps.map((app) => (
-          <p key={app.id}>{app.lot.code} · {app.status}</p>
-        ))}
-        <h3>Bids</h3>
-        {bids.map((bid) => (
-          <p key={bid.id}>{bid.lot.code} · {bid.amount}</p>
-        ))}
+        <h3>{dict.applications}</h3>
+        {apps.length ? (
+          apps.map((app) => (
+            <p key={app.id}>
+              {app.lot.code} · {app.status === "DEPOSIT_CONFIRMED" ? dict.deposit : dict.depositPending}
+            </p>
+          ))
+        ) : (
+          <div className="empty">{dict.empty}</div>
+        )}
+        <h3>{dict.bids}</h3>
+        {bids.length ? (
+          bids.map((bid) => (
+            <p key={bid.id}>
+              {bid.lot.code} · {bid.amount}
+            </p>
+          ))
+        ) : (
+          <div className="empty">{dict.empty}</div>
+        )}
       </div>
     </div>
   );

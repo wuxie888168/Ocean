@@ -35,7 +35,7 @@ export default async function NewbuildingPage({
       <h1>{dict.nav.newbuilding}</h1>
       <div className="type-tabs">
         <Link href="/newbuilding" className={!kind ? "active" : ""}>
-          ALL
+          {dict.all}
         </Link>
         <Link href="/newbuilding?kind=NEWBUILDING" className={kind === "NEWBUILDING" ? "active" : ""}>
           {dict.forSaleNew}

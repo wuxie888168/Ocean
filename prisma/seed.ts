@@ -314,23 +314,23 @@ async function main() {
   });
 
   const services = [
-    { slug: "financing", nameEn: "Financing", nameZh: "融资", nameTl: "Financing", summary: "Ship financing support for buyers and owners." },
-    { slug: "valuation", nameEn: "Valuation", nameZh: "估价", nameTl: "Valuation", summary: "Independent valuation based on recent market fixtures." },
-    { slug: "inspection", nameEn: "Inspection", nameZh: "勘验", nameTl: "Inspection", summary: "On-site technical inspection and condition reports." },
-    { slug: "delivery", nameEn: "Ship Receiving & Delivery", nameZh: "接送船", nameTl: "Delivery", summary: "Handover, crew coordination and delivery attendance." },
-    { slug: "agency", nameEn: "Import & Export Agency", nameZh: "进出口代理", nameTl: "Agency", summary: "Import and export documentation and agency services." },
+    { slug: "financing", nameEn: "Financing", nameZh: "融资", nameTl: "Financing", summary: "Ship financing support for buyers and owners.", summaryZh: "为买家和船东提供船舶融资支持。" },
+    { slug: "valuation", nameEn: "Valuation", nameZh: "估价", nameTl: "Valuation", summary: "Independent valuation based on recent market fixtures.", summaryZh: "根据近期市场成交提供独立估价。" },
+    { slug: "inspection", nameEn: "Inspection", nameZh: "勘验", nameTl: "Inspection", summary: "On-site technical inspection and condition reports.", summaryZh: "现场技术勘验并出具船况报告。" },
+    { slug: "delivery", nameEn: "Ship Receiving & Delivery", nameZh: "接送船", nameTl: "Delivery", summary: "Handover, crew coordination and delivery attendance.", summaryZh: "交接船、船员协调与交船现场服务。" },
+    { slug: "agency", nameEn: "Import & Export Agency", nameZh: "进出口代理", nameTl: "Agency", summary: "Import and export documentation and agency services.", summaryZh: "进出口单证与代理服务。" },
   ];
   for (const [index, item] of services.entries()) {
     const category = await prisma.serviceCategory.upsert({
       where: { slug: item.slug },
-      update: { nameEn: item.nameEn, nameZh: item.nameZh, summaryEn: item.summary },
+      update: { nameEn: item.nameEn, nameZh: item.nameZh, summaryEn: item.summary, summaryZh: item.summaryZh },
       create: {
         slug: item.slug,
         nameEn: item.nameEn,
         nameZh: item.nameZh,
         nameTl: item.nameTl,
         summaryEn: item.summary,
-        summaryZh: item.summary,
+        summaryZh: item.summaryZh,
         summaryTl: item.summary,
         processEn: "1. Apply\n2. Confirm ship and place\n3. Sign agreement\n4. Execute service\n5. Deliver report",
         processZh: "1. 提交申请\n2. 确认船舶与地点\n3. 签署协议\n4. 执行服务\n5. 交付报告",
@@ -355,14 +355,14 @@ async function main() {
   }
 
   const pages = [
-    { code: "NEWS-001", slug: "news-001", type: "NEWS" as const, name: "Owners return to modern bulk carrier purchases", subtitle: "Market · 2026-12-18", description: "Demo news on second-hand bulk carrier demand in Asia." },
-    { code: "NEWS-002", slug: "news-002", type: "NEWS" as const, name: "Shipyards report fuller newbuilding slots", subtitle: "Newbuilding · 2026-12-10", description: "Demo news on yard capacity and delivery windows." },
-    { code: "PAGE-ABOUT", slug: "about", type: "PAGE" as const, name: "About Ocean Marine", subtitle: "Platform introduction", description: "Ocean Marine connects shipowners, brokers and buyers for sale, purchase, newbuilding and related services." },
-    { code: "PAGE-HELP", slug: "help", type: "PAGE" as const, name: "Help Center", subtitle: "How to buy or sell", description: "Register, publish a listing, wait for review, then contact the other party through the platform." },
-    { code: "PAGE-PRIVACY", slug: "privacy", type: "PAGE" as const, name: "Privacy Policy", subtitle: "Privacy", description: "We use account and listing data only to operate the ship trading platform." },
-    { code: "PAGE-TERMS", slug: "terms", type: "PAGE" as const, name: "User Agreement", subtitle: "Terms", description: "Members must submit accurate vessel information and follow platform review rules." },
-    { code: "PAGE-DISCLAIMER", slug: "disclaimer", type: "PAGE" as const, name: "Disclaimer", subtitle: "Disclaimer", description: "Listing information is provided by members and reviewed by the platform. Buyers should inspect vessels independently." },
-    { code: "CONF-001", slug: "conference-2026", type: "CONFERENCE" as const, name: "Ocean Marine Ship Enterprises Conference", subtitle: "Manila · 2026", description: "An industry meeting for owners, yards and brokers covering S&P, newbuilding and marine services." },
+    { code: "NEWS-001", slug: "news-001", type: "NEWS" as const, name: "Owners return to modern bulk carrier purchases", subtitle: "Market · 2026-12-18", description: "Demo news on second-hand bulk carrier demand in Asia.", zh: { name: "船东重新采购现代化散货船", subtitle: "市场 · 2026-12-18", description: "亚洲二手散货船需求回升。" } },
+    { code: "NEWS-002", slug: "news-002", type: "NEWS" as const, name: "Shipyards report fuller newbuilding slots", subtitle: "Newbuilding · 2026-12-10", description: "Demo news on yard capacity and delivery windows.", zh: { name: "船厂新造船位趋于饱和", subtitle: "新造 · 2026-12-10", description: "船厂产能与交船窗口趋紧。" } },
+    { code: "PAGE-ABOUT", slug: "about", type: "PAGE" as const, name: "About Ocean Marine", subtitle: "Platform introduction", description: "Ocean Marine connects shipowners, brokers and buyers for sale, purchase, newbuilding and related services.", zh: { name: "关于 Ocean Marine", subtitle: "平台介绍", description: "Ocean Marine 连接船东、经纪人和买家，提供船舶出售、求购、新造及相关服务。" } },
+    { code: "PAGE-HELP", slug: "help", type: "PAGE" as const, name: "Help Center", subtitle: "How to buy or sell", description: "Register, publish a listing, wait for review, then contact the other party through the platform.", zh: { name: "帮助中心", subtitle: "如何买卖船舶", description: "注册后发布信息，等待审核，再通过平台联系对方。" } },
+    { code: "PAGE-PRIVACY", slug: "privacy", type: "PAGE" as const, name: "Privacy Policy", subtitle: "Privacy", description: "We use account and listing data only to operate the ship trading platform.", zh: { name: "隐私政策", subtitle: "隐私", description: "我们仅将账户和船舶信息用于运营船舶交易平台。" } },
+    { code: "PAGE-TERMS", slug: "terms", type: "PAGE" as const, name: "User Agreement", subtitle: "Terms", description: "Members must submit accurate vessel information and follow platform review rules.", zh: { name: "用户协议", subtitle: "条款", description: "会员须提交真实船舶信息，并遵守平台审核规则。" } },
+    { code: "PAGE-DISCLAIMER", slug: "disclaimer", type: "PAGE" as const, name: "Disclaimer", subtitle: "Disclaimer", description: "Listing information is provided by members and reviewed by the platform. Buyers should inspect vessels independently.", zh: { name: "免责声明", subtitle: "免责声明", description: "船舶信息由会员提供并经平台审核，买方应自行勘验。" } },
+    { code: "CONF-001", slug: "conference-2026", type: "CONFERENCE" as const, name: "Ocean Marine Ship Enterprises Conference", subtitle: "Manila · 2026", description: "An industry meeting for owners, yards and brokers covering S&P, newbuilding and marine services.", zh: { name: "Ocean Marine 船商会", subtitle: "马尼拉 · 2026", description: "面向船东、船厂和经纪人的船舶买卖、新造与海事服务会议。" } },
   ];
   for (const item of pages) {
     const saved = await prisma.content.upsert({
@@ -387,6 +387,18 @@ async function main() {
       },
     });
     await prisma.contentTranslation.deleteMany({ where: { contentId: saved.id } });
+    if (item.zh) {
+      await prisma.contentTranslation.create({
+        data: {
+          contentId: saved.id,
+          locale: "zh-CN",
+          name: item.zh.name,
+          subtitle: item.zh.subtitle,
+          description: item.zh.description,
+          spec: "",
+        },
+      });
+    }
   }
 
   await prisma.inquiry.upsert({

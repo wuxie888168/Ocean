@@ -14,7 +14,7 @@ export default async function MemberKycPage() {
       <div className="panel narrow wide">
         <h1>{dict.myKyc}</h1>
         <p>
-          {member?.kycStatus} · {member?.level}
+          {member ? dict.kycStatus[member.kycStatus] : ""} · {member ? dict.memberLevel[member.level] : ""}
         </p>
         <KycForm dict={dict} />
       </div>

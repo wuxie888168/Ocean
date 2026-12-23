@@ -35,7 +35,7 @@ export default async function SalePage({
       <h1>{dict.nav.sale}</h1>
       <div className="type-tabs">
         <Link href="/sale" className={!filters.type ? "active" : ""}>
-          ALL
+          {dict.all}
         </Link>
         {types.map((type) => (
           <Link key={type.slug} href={`/sale?type=${type.slug}`} className={filters.type === type.slug ? "active" : ""}>

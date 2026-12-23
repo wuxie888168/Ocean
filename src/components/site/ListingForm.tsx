@@ -54,28 +54,33 @@ export function ListingForm({
       }}
     >
       <div className="form-grid">
-        <input name="title" placeholder={dict.fields.title} required />
-        <select name="shipTypeId" required>
-          {types.map((type) => (
-            <option key={type.id} value={type.id}>
-              {type.name}
+        <label className="field"><span>{dict.fields.title}</span><input name="title" required /></label>
+        <label className="field"><span>{dict.fields.shipType}</span>
+          <select name="shipTypeId" required defaultValue="">
+            <option value="" disabled>
+              {dict.fields.shipType}
             </option>
-          ))}
-        </select>
-        <input name="classSociety" placeholder={dict.fields.classSociety} />
-        <input name="flag" placeholder={dict.fields.flag} />
-        <input name="buildPlace" placeholder={dict.fields.buildPlace} />
-        <input name="buildYear" placeholder={dict.fields.buildDate} />
-        <input name="dwt" placeholder={dict.fields.dwt} />
-        <input name="loa" placeholder="LOA" />
-        <input name="beam" placeholder="Beam" />
-        <input name="depth" placeholder="Depth" />
-        <input name="navigationArea" placeholder={dict.fields.area} />
-        <input name="priceAmount" placeholder={dict.fields.price} />
-        <input name="vesselName" placeholder={dict.fields.vesselName} />
-        <input name="contactName" placeholder={dict.fields.contactName} />
-        <input name="contactPhone" placeholder={dict.fields.contactPhone} />
-        <input name="contactEmail" placeholder={dict.fields.contactEmail} />
+            {types.map((type) => (
+              <option key={type.id} value={type.id}>
+                {type.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field"><span>{dict.fields.classSociety}</span><input name="classSociety" /></label>
+        <label className="field"><span>{dict.fields.flag}</span><input name="flag" /></label>
+        <label className="field"><span>{dict.fields.buildPlace}</span><input name="buildPlace" /></label>
+        <label className="field"><span>{dict.fields.buildDate}</span><input name="buildYear" /></label>
+        <label className="field"><span>{dict.fields.dwt}</span><input name="dwt" /></label>
+        <label className="field"><span>LOA</span><input name="loa" /></label>
+        <label className="field"><span>Beam</span><input name="beam" /></label>
+        <label className="field"><span>Depth</span><input name="depth" /></label>
+        <label className="field"><span>{dict.fields.area}</span><input name="navigationArea" /></label>
+        <label className="field"><span>{dict.fields.price}</span><input name="priceAmount" /></label>
+        <label className="field"><span>{dict.fields.vesselName}</span><input name="vesselName" /></label>
+        <label className="field"><span>{dict.fields.contactName}</span><input name="contactName" /></label>
+        <label className="field"><span>{dict.fields.contactPhone}</span><input name="contactPhone" /></label>
+        <label className="field"><span>{dict.fields.contactEmail}</span><input name="contactEmail" /></label>
       </div>
       <div className="field">
         <textarea name="remarks" placeholder={dict.fields.remarks} />

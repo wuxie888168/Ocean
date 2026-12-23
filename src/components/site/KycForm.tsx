@@ -13,7 +13,7 @@ export function KycForm({ dict }: { dict: Dictionary }) {
         const form = new FormData(e.currentTarget);
         try {
           await api("/api/member/kyc", { method: "POST", body: form });
-          setMessage("Submitted");
+          setMessage(dict.upload);
         } catch (err) {
           setMessage(err instanceof Error ? err.message : "Failed");
         }

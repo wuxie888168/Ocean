@@ -51,9 +51,9 @@ export default async function HomePage() {
       <section className="hero-home">
         <div className="hero-inner">
           <div className="muted" style={{ color: "#d6e8f6" }}>
-            {homepage.bannerSubtitle}
+            {locale === "EN" ? homepage.bannerSubtitle : dict.heroSubtitle}
           </div>
-          <h1>{homepage.bannerTitle}</h1>
+          <h1>{locale === "EN" ? homepage.bannerTitle : dict.heroTitle}</h1>
           <div className="hero-actions">
             <Link className="btn" href="/sell">
               {dict.sellShips} +
@@ -143,7 +143,7 @@ export default async function HomePage() {
           {services.map((item) => (
             <Link className="ship-card" key={item.id} href={`/services/${item.slug}`}>
               <h3>{locale === "CN" ? item.nameZh : locale === "TL" ? item.nameTl : item.nameEn}</h3>
-              <p className="muted">{locale === "CN" ? item.summaryZh : item.summaryEn}</p>
+              <p className="muted">{locale === "CN" ? item.summaryZh || item.summaryEn : item.summaryEn}</p>
             </Link>
           ))}
         </div>

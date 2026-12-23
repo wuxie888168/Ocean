@@ -21,7 +21,7 @@ export default async function AuctionPage() {
       <h1>{dict.nav.auction}</h1>
       <div className="panel">
         <h3>{dict.auctionProcess}</h3>
-        <p>1. {dict.applyBid} → 2. Deposit → 3. {dict.bidNow} → 4. {dict.closed}</p>
+        <p>1. {dict.applyBid} → 2. {dict.deposit} → 3. {dict.bidNow} → 4. {dict.closed}</p>
       </div>
       <div className="panel tablewrap">
         <table>

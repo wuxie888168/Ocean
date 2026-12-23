@@ -17,6 +17,19 @@ import type { Locale } from "./constants";
 
 export type ListingRow = VesselListing & { shipType: ShipType };
 
+function localizeListingTitle(row: ListingRow, locale: Locale) {
+  const type = shipTypeName(row.shipType, locale);
+  const size = row.dwt != null ? (locale === "CN" ? `${row.dwt}吨` : `${row.dwt} T`) : row.capacityNote;
+  if (locale === "CN") {
+    if (row.kind === "NEWBUILDING") return `${size}${type}新造出售`.trim();
+    if (row.kind === "PROPOSED") return `拟建${size}${type}`.trim();
+    return `出售${size}${type}`.trim();
+  }
+  if (row.kind === "NEWBUILDING") return `${size} ${type} Newbuilding`.trim();
+  if (row.kind === "PROPOSED") return `Proposed ${size} ${type}`.trim();
+  return `${size} ${type} For Sale`.trim();
+}
+
 export function presentListing(row: ListingRow, viewer: Viewer, locale: Locale) {
   const seePrice = canSeePrice(viewer);
   const seeContact = canSeeContact(viewer);
@@ -27,7 +40,7 @@ export function presentListing(row: ListingRow, viewer: Viewer, locale: Locale) 
     slug: row.slug,
     kind: row.kind,
     status: row.status,
-    title: row.title,
+    title: localizeListingTitle(row, locale),
     shipType: shipTypeName(row.shipType, locale),
     shipTypeSlug: row.shipType.slug,
     classSociety: row.classSociety || "-",
@@ -84,7 +97,10 @@ export function presentPurchase(
     code: row.code,
     slug: row.slug,
     status: row.status,
-    title: row.title,
+    title:
+      locale === "CN"
+        ? `求购${row.dwtMin || row.dwtMax ? `${row.dwtMin ?? ""}${row.dwtMax ? `-${row.dwtMax}` : ""}吨` : ""}${shipTypeName(row.shipType, locale)}`
+        : row.title,
     shipType: shipTypeName(row.shipType, locale),
     shipTypeSlug: row.shipType.slug,
     classSociety: row.classSociety || "-",
