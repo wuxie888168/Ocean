@@ -12,14 +12,19 @@ export async function GET(request: NextRequest) {
   const rows = await prisma.member.findMany({
     where: {
       ...(status ? { status } : {}),
-      ...(q
-        ? {
-            OR: [{ code: { contains: q } }, { name: { contains: q } }, { email: { contains: q } }],
-          }
-        : {}),
+      ...(q ? { OR: [{ code: { contains: q } }, { name: { contains: q } }, { email: { contains: q } }] } : {}),
     },
     orderBy: { createdAt: "desc" },
-    select: { id: true, code: true, name: true, email: true, status: true, createdAt: true },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      email: true,
+      status: true,
+      level: true,
+      kycStatus: true,
+      createdAt: true,
+    },
   });
   return ok(rows);
 }

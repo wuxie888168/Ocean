@@ -14,11 +14,9 @@ enum Role {
 }
 
 enum ContentType {
-  SHIP
-  SERVICE
-  PRODUCT
-  CASE
   NEWS
+  PAGE
+  CONFERENCE
 }
 
 enum ContentStatus {
@@ -33,11 +31,111 @@ enum MemberStatus {
   DISABLED
 }
 
+enum MemberLevel {
+  BASIC
+  INTERMEDIATE
+  VIP
+}
+
+enum MemberKind {
+  INDIVIDUAL
+  COMPANY
+}
+
+enum KycStatus {
+  NONE
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PosterRole {
+  PLATFORM
+  SHIPOWNER
+  AGENCY
+  BROKER
+  TRADING
+  OTHER
+}
+
+enum ListingKind {
+  SECOND_HAND
+  NEWBUILDING
+  PROPOSED
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+  SOLD
+  DISABLED
+}
+
+enum PurchaseStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+  CLOSED
+  DISABLED
+}
+
 enum InquiryStatus {
   NEW
   PROCESSING
   QUOTED
   NEGOTIATING
+  COMPLETED
+  CLOSED
+}
+
+enum InquiryTarget {
+  LISTING
+  PURCHASE
+  AUCTION
+  SERVICE
+  GENERAL
+}
+
+enum DealScope {
+  DOMESTIC
+  INTERNATIONAL
+}
+
+enum ReportKind {
+  MONTHLY
+  QUARTERLY
+  SEMIANNUAL
+  ANNUAL
+}
+
+enum AuctionStatus {
+  DRAFT
+  PENDING
+  OPEN
+  CLOSED
+  WON
+  FAILED
+}
+
+enum AuctionAppStatus {
+  PENDING
+  DEPOSIT_CONFIRMED
+  REJECTED
+}
+
+enum ProviderStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  DISABLED
+}
+
+enum ServiceAppStatus {
+  NEW
+  PROCESSING
   COMPLETED
   CLOSED
 }
@@ -53,15 +151,324 @@ model User {
 }
 
 model Member {
-  id           String       @id @default(cuid())
-  code         String       @unique
-  name         String
-  email        String       @unique
-  passwordHash String
-  status       MemberStatus @default(ACTIVE)
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-  inquiries    Inquiry[]
+  id              String       @id @default(cuid())
+  code            String       @unique
+  name            String
+  email           String       @unique
+  passwordHash    String
+  phone           String       @default("")
+  company         String       @default("")
+  country         String       @default("")
+  kind            MemberKind   @default(INDIVIDUAL)
+  posterRole      PosterRole   @default(SHIPOWNER)
+  level           MemberLevel  @default(BASIC)
+  kycStatus       KycStatus    @default(NONE)
+  kycDocUrl       String       @default("")
+  kycNote         String       @default("")
+  status          MemberStatus @default(ACTIVE)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  inquiries       Inquiry[]
+  listings        VesselListing[]
+  purchases       PurchaseRequest[]
+  auctionApps     AuctionApplication[]
+  auctionBids     AuctionBid[]
+  favorites       Favorite[]
+  serviceApps     ServiceApplication[]
+  conferenceRegs  ConferenceRegistration[]
+}
+
+model ShipType {
+  id        String     @id @default(cuid())
+  code      String     @unique
+  slug      String     @unique
+  parentId  String?
+  parent    ShipType?  @relation("ShipTypeTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  ShipType[] @relation("ShipTypeTree")
+  nameEn    String
+  nameZh    String
+  nameTl    String
+  sortOrder Int        @default(0)
+  listings  VesselListing[]
+  purchases PurchaseRequest[]
+  auctions  AuctionLot[]
+}
+
+model VesselListing {
+  id               String        @id @default(cuid())
+  code             String        @unique
+  slug             String        @unique
+  kind             ListingKind   @default(SECOND_HAND)
+  status           ListingStatus @default(DRAFT)
+  title            String
+  shipTypeId       String
+  shipType         ShipType      @relation(fields: [shipTypeId], references: [id])
+  classSociety     String        @default("")
+  flag             String        @default("")
+  buildPlace       String        @default("")
+  buildYear        Int?
+  buildMonth       Int?
+  loa              Float?
+  beam             Float?
+  depth            Float?
+  draft            Float?
+  dwt              Float?
+  gt               Float?
+  nt               Float?
+  teu              Int?
+  capacityNote     String        @default("")
+  navigationArea   String        @default("")
+  vesselName       String        @default("")
+  imo              String        @default("")
+  priceAmount      Float?
+  priceCurrency    String        @default("USD")
+  posterRole       PosterRole    @default(PLATFORM)
+  operatingStatus  String        @default("")
+  maintenance      String        @default("")
+  surveyNote       String        @default("")
+  remarks          String        @db.Text
+  coverUrl         String?
+  photos           Json
+  hasClassCert     Boolean       @default(false)
+  hasGa            Boolean       @default(false)
+  hasOwnership     Boolean       @default(false)
+  hasNationality   Boolean       @default(false)
+  hasEquipmentList Boolean       @default(false)
+  extraSpecs       Json
+  contactName      String        @default("")
+  contactPhone     String        @default("")
+  contactEmail     String        @default("")
+  memberId         String?
+  member           Member?       @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  viewCount        Int           @default(0)
+  rejectReason     String        @default("")
+  publishedAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status, kind])
+  @@index([shipTypeId])
+  @@index([dwt])
+}
+
+model PurchaseRequest {
+  id             String         @id @default(cuid())
+  code           String         @unique
+  slug           String         @unique
+  status         PurchaseStatus @default(DRAFT)
+  title          String
+  shipTypeId     String
+  shipType       ShipType       @relation(fields: [shipTypeId], references: [id])
+  classSociety   String         @default("")
+  flag           String         @default("")
+  buildPlace     String         @default("")
+  yearFrom       Int?
+  yearTo         Int?
+  dwtMin         Float?
+  dwtMax         Float?
+  navigationArea String         @default("")
+  budgetAmount   Float?
+  budgetCurrency String         @default("USD")
+  posterRole     PosterRole     @default(SHIPOWNER)
+  remarks        String         @db.Text
+  contactName    String         @default("")
+  contactPhone   String         @default("")
+  contactEmail   String         @default("")
+  memberId       String?
+  member         Member?        @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  viewCount      Int            @default(0)
+  rejectReason   String         @default("")
+  publishedAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([status])
+  @@index([shipTypeId])
+}
+
+model DealRecord {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  shipName      String
+  shipType      String
+  ownerCountry  String    @default("")
+  particulars   String    @db.Text
+  buyerCountry  String    @default("")
+  sellerCountry String    @default("")
+  priceAmount   Float?
+  priceCurrency String    @default("USD")
+  dwt           Float?
+  dealDate      DateTime
+  scope         DealScope @default(INTERNATIONAL)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model DealReport {
+  id          String     @id @default(cuid())
+  title       String
+  titleZh     String     @default("")
+  titleTl     String     @default("")
+  kind        ReportKind @default(MONTHLY)
+  period      String
+  fileUrl     String     @default("")
+  publishedAt DateTime   @default(now())
+  createdAt   DateTime   @default(now())
+}
+
+model AuctionLot {
+  id             String        @id @default(cuid())
+  code           String        @unique
+  slug           String        @unique
+  status         AuctionStatus @default(DRAFT)
+  title          String
+  shipTypeId     String
+  shipType       ShipType      @relation(fields: [shipTypeId], references: [id])
+  classSociety   String        @default("")
+  flag           String        @default("")
+  buildPlace     String        @default("")
+  buildYear      Int?
+  buildMonth     Int?
+  loa            Float?
+  beam           Float?
+  depth          Float?
+  dwt            Float?
+  navigationArea String        @default("")
+  startPrice     Float
+  currentPrice   Float
+  currency       String        @default("CNY")
+  depositAmount  Float         @default(0)
+  posterRole     PosterRole    @default(PLATFORM)
+  remarks        String        @db.Text
+  coverUrl       String?
+  startAt        DateTime
+  endAt          DateTime
+  winnerMemberId String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  applications   AuctionApplication[]
+  bids           AuctionBid[]
+}
+
+model AuctionApplication {
+  id        String           @id @default(cuid())
+  lotId     String
+  lot       AuctionLot       @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  status    AuctionAppStatus @default(PENDING)
+  note      String           @default("")
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([lotId, memberId])
+}
+
+model AuctionBid {
+  id        String     @id @default(cuid())
+  lotId     String
+  lot       AuctionLot @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  amount    Float
+  createdAt DateTime   @default(now())
+
+  @@index([lotId, createdAt])
+}
+
+model ServiceCategory {
+  id          String            @id @default(cuid())
+  slug        String            @unique
+  nameEn      String
+  nameZh      String
+  nameTl      String
+  summaryEn   String            @db.Text
+  summaryZh   String            @db.Text
+  summaryTl   String            @db.Text
+  processEn   String            @db.Text
+  processZh   String            @db.Text
+  processTl   String            @db.Text
+  sortOrder   Int               @default(0)
+  providers   ServiceProvider[]
+  applications ServiceApplication[]
+}
+
+model ServiceProvider {
+  id          String         @id @default(cuid())
+  categoryId  String
+  category    ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  intro       String         @db.Text
+  contactName String         @default("")
+  phone       String         @default("")
+  email       String         @default("")
+  status      ProviderStatus @default(PENDING)
+  memberId    String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  applications ServiceApplication[]
+}
+
+model ServiceApplication {
+  id         String           @id @default(cuid())
+  code       String           @unique
+  categoryId String
+  category   ServiceCategory  @relation(fields: [categoryId], references: [id])
+  providerId String?
+  provider   ServiceProvider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  memberId   String?
+  member     Member?          @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  name       String
+  email      String
+  phone      String           @default("")
+  company    String           @default("")
+  shipInfo   String           @db.Text
+  message    String           @db.Text
+  status     ServiceAppStatus @default(NEW)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+}
+
+model ConferenceRegistration {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  company   String   @default("")
+  phone     String   @default("")
+  memberId  String?
+  member    Member?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+model Favorite {
+  id         String   @id @default(cuid())
+  memberId   String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  targetType String
+  targetId   String
+  createdAt  DateTime @default(now())
+
+  @@unique([memberId, targetType, targetId])
+}
+
+model Inquiry {
+  id         String        @id @default(cuid())
+  code       String        @unique
+  name       String
+  company    String        @default("")
+  country    String        @default("")
+  phone      String        @default("")
+  whatsapp   String        @default("")
+  email      String
+  message    String        @db.Text
+  targetType InquiryTarget @default(GENERAL)
+  targetName String        @default("")
+  targetCode String        @default("")
+  memberId   String?
+  member     Member?       @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  status     InquiryStatus @default(NEW)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
 }
 
 model Content {
@@ -74,7 +481,7 @@ model Content {
   subtitle     String               @default("")
   description  String               @db.Text
   spec         String               @db.Text
-  priceLabel   String               @default("Request a Quote")
+  priceLabel   String               @default("")
   imageNote    String               @default("")
   coverUrl     String?
   featured     Boolean              @default(false)
@@ -96,25 +503,6 @@ model ContentTranslation {
   content     Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
 
   @@unique([contentId, locale])
-}
-
-model Inquiry {
-  id         String        @id @default(cuid())
-  code       String        @unique
-  name       String
-  company    String        @default("")
-  country    String        @default("")
-  phone      String        @default("")
-  whatsapp   String        @default("")
-  email      String
-  message    String        @db.Text
-  targetName String        @default("")
-  targetCode String        @default("")
-  memberId   String?
-  member     Member?       @relation(fields: [memberId], references: [id], onDelete: SetNull)
-  status     InquiryStatus @default(NEW)
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
 }
 
 model Media {

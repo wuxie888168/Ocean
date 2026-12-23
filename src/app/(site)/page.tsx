@@ -1,81 +1,164 @@
 import Link from "next/link";
-import { ContentCard } from "@/components/site/ContentCard";
-import { listPublished } from "@/lib/content";
+import { prisma } from "@/lib/prisma";
 import { getLocale, t } from "@/lib/i18n";
-import { getHomepageSettings, getSiteSettings } from "@/lib/settings";
+import { getHomepageSettings, getAdSettings } from "@/lib/settings";
 import { guardPublicAccess } from "@/lib/guard";
+import { getViewer } from "@/lib/viewer";
+import { presentListing, presentPurchase } from "@/lib/listings";
+import { listPublished } from "@/lib/content";
+import { canSeePrice, maskPrice } from "@/lib/mask";
 
 export default async function HomePage() {
   await guardPublicAccess();
   const locale = await getLocale();
   const dict = t(locale);
-  const [site, homepage, ships, services, products, projects, news] = await Promise.all([
-    getSiteSettings(),
+  const viewer = await getViewer();
+  const [homepage, ads, sales, purchases, newbuildings, deals, news, services] = await Promise.all([
     getHomepageSettings(),
-    listPublished("SHIP", locale),
-    listPublished("SERVICE", locale),
-    listPublished("PRODUCT", locale),
-    listPublished("CASE", locale),
+    getAdSettings(),
+    prisma.vesselListing.findMany({
+      where: { kind: "SECOND_HAND", status: "PUBLISHED" },
+      include: { shipType: true },
+      orderBy: { publishedAt: "desc" },
+      take: 8,
+    }),
+    prisma.purchaseRequest.findMany({
+      where: { status: "PUBLISHED" },
+      include: { shipType: true },
+      orderBy: { publishedAt: "desc" },
+      take: 6,
+    }),
+    prisma.vesselListing.findMany({
+      where: { kind: { in: ["NEWBUILDING", "PROPOSED"] }, status: "PUBLISHED" },
+      include: { shipType: true },
+      orderBy: { publishedAt: "desc" },
+      take: 6,
+    }),
+    prisma.dealRecord.findMany({ orderBy: { dealDate: "desc" }, take: 8 }),
     listPublished("NEWS", locale),
+    prisma.serviceCategory.findMany({ orderBy: { sortOrder: "asc" } }),
   ]);
 
-  const featuredShip = ships.find((item) => item.code === homepage.featuredShip) || ships[0];
-  const featuredService = services.find((item) => item.code === homepage.featuredService) || services[0];
-  const featuredProduct = products.find((item) => item.code === homepage.featuredProduct) || products[0];
+  const ticker = deals
+    .map(
+      (deal) =>
+        `${deal.dwt || ""} ${deal.shipType} | ${dict.soldPrice}: ${maskPrice(deal.priceAmount, deal.priceCurrency, canSeePrice(viewer))} | ${deal.buyerCountry} | ${deal.sellerCountry}`,
+    )
+    .join("    ·    ");
 
   return (
     <>
-      <section className="hero">
-        <span className="eyebrow">{site.subtitle.toUpperCase()}</span>
-        <h2>{homepage.bannerTitle}</h2>
-        <p>{homepage.bannerSubtitle}</p>
-        <Link className="btn" href={homepage.buttonLink || "/ships"}>
-          {homepage.buttonText} →
-        </Link>
-        <small>Banner · PC 1920×700 · Mobile 750×1000</small>
+      <section className="hero-home">
+        <div className="hero-inner">
+          <div className="muted" style={{ color: "#d6e8f6" }}>
+            {homepage.bannerSubtitle}
+          </div>
+          <h1>{homepage.bannerTitle}</h1>
+          <div className="hero-actions">
+            <Link className="btn" href="/sell">
+              {dict.sellShips} +
+            </Link>
+            <Link className="btn" href="/buy">
+              {dict.buyShips} +
+            </Link>
+          </div>
+          <form className="search-bar" action="/sale" method="get">
+            <input name="q" placeholder={dict.searchPlaceholder} />
+            <button type="submit">{dict.searchShips}</button>
+          </form>
+        </div>
       </section>
-      <div className="panel">
-        <h2>{dict.coreServices}</h2>
-        <div className="grid">
-          <Link className="tile" href="/ships">
-            <div className="ico">⚓</div>
-            <h3>{dict.nav.ships}</h3>
-            <span className="muted">{dict.explore}</span>
-          </Link>
-          <Link className="tile" href="/services">
-            <div className="ico">⚒</div>
-            <h3>{dict.nav.services}</h3>
-            <span className="muted">{dict.explore}</span>
-          </Link>
-          <Link className="tile" href="/products">
-            <div className="ico">▣</div>
-            <h3>{dict.nav.products}</h3>
-            <span className="muted">{dict.explore}</span>
-          </Link>
+      <div className="ticker">
+        <div className="ticker-inner">
+          {dict.independentDeal} · {ticker} · {ticker}
         </div>
       </div>
-      {[
-        [dict.nav.ships, featuredShip ? [featuredShip, ...ships.filter((s) => s.id !== featuredShip.id)] : ships],
-        [dict.nav.services, featuredService ? [featuredService, ...services.filter((s) => s.id !== featuredService.id)] : services],
-        [dict.nav.products, featuredProduct ? [featuredProduct, ...products.filter((s) => s.id !== featuredProduct.id)] : products],
-        [dict.nav.projects, projects],
-        [dict.nav.news, news],
-      ].map(([title, items]) => (
-        <div className="panel" key={String(title)}>
-          <h2>{title as string}</h2>
-          <div className="grid">
-            {(items as typeof ships).slice(0, 3).map((item) => (
-              <ContentCard key={item.id} item={item} dict={dict} />
-            ))}
+      <div className="shell">
+        {ads.homeBanner ? (
+          <div className="panel">
+            <a href={ads.homeBannerLink || "#"}>{ads.homeBanner}</a>
           </div>
+        ) : null}
+        <div className="section-title">
+          <h2>{dict.latestSale}</h2>
+          <Link href="/sale">{dict.viewMore}</Link>
         </div>
-      ))}
-      <div className="panel">
-        <h2>{dict.aboutTitle}</h2>
-        <p>{site.about || dict.aboutBody}</p>
-        <Link className="btn" href="/contact">
-          {dict.contactUs}
-        </Link>
+        <div className="card-grid">
+          {sales.map((row) => {
+            const item = presentListing(row, viewer, locale);
+            return (
+              <Link className="ship-card" key={row.id} href={`/listing/${item.code}`}>
+                <span className="pill">{item.code}</span>
+                <h3>{item.title}</h3>
+                <div className="muted">
+                  {item.shipType} · {item.dwtLabel} · {item.buildDate}
+                </div>
+                <b>{item.price}</b>
+              </Link>
+            );
+          })}
+        </div>
+        <div className="section-title">
+          <h2>{dict.latestNewbuilding}</h2>
+          <Link href="/newbuilding">{dict.viewMore}</Link>
+        </div>
+        <div className="card-grid">
+          {newbuildings.map((row) => {
+            const item = presentListing(row, viewer, locale);
+            return (
+              <Link className="ship-card" key={row.id} href={`/listing/${item.code}`}>
+                <span className="pill">{item.code}</span>
+                <h3>{item.title}</h3>
+                <div className="muted">{item.dwtLabel}</div>
+              </Link>
+            );
+          })}
+        </div>
+        <div className="section-title">
+          <h2>{dict.latestPurchase}</h2>
+          <Link href="/purchase">{dict.viewMore}</Link>
+        </div>
+        <div className="card-grid">
+          {purchases.map((row) => {
+            const item = presentPurchase(row, viewer, locale);
+            return (
+              <Link className="purchase-card" key={row.id} href={`/purchase/${item.code}`}>
+                <span className="pill">{item.shipType}</span>
+                <h3>{item.title}</h3>
+                <div className="muted">
+                  {dict.fields.classSociety}: {item.classSociety} · {dict.fields.area}: {item.navigationArea}
+                </div>
+                <div className="smalltext">
+                  {item.yearRange} · {item.buildPlace}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+        <div className="section-title">
+          <h2>{dict.nav.services}</h2>
+          <Link href="/services">{dict.viewMore}</Link>
+        </div>
+        <div className="card-grid">
+          {services.map((item) => (
+            <Link className="ship-card" key={item.id} href={`/services/${item.slug}`}>
+              <h3>{locale === "CN" ? item.nameZh : locale === "TL" ? item.nameTl : item.nameEn}</h3>
+              <p className="muted">{locale === "CN" ? item.summaryZh : item.summaryEn}</p>
+            </Link>
+          ))}
+        </div>
+        <div className="section-title">
+          <h2>{dict.hotNews}</h2>
+          <Link href="/news">{dict.viewMore}</Link>
+        </div>
+        <div className="card-grid">
+          {news.slice(0, 3).map((item) => (
+            <Link className="ship-card" key={item.id} href={`/news/${item.slug}`}>
+              <h3>{item.displayName}</h3>
+              <div className="muted">{item.displaySubtitle}</div>
+            </Link>
+          ))}
+        </div>
       </div>
     </>
   );

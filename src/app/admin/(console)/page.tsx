@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 
 type Stats = {
-  ships: number;
-  services: number;
-  products: number;
+  listings: number;
+  purchases: number;
+  auctions: number;
   inquiries: number;
   members: number;
   news: number;
+  pendingKyc: number;
   recent: Array<{ id: string; code: string; name: string; targetName: string; status: string }>;
 };
 
@@ -23,12 +24,13 @@ export default function AdminDashboardPage() {
     <>
       <div className="stats">
         {[
-          ["船舶总数", stats.ships],
-          ["维修服务", stats.services],
-          ["商品总数", stats.products],
+          ["船源", stats.listings],
+          ["求购", stats.purchases],
+          ["竞价", stats.auctions],
           ["待处理询价", stats.inquiries],
-          ["会员总数", stats.members],
-          ["新闻资讯", stats.news],
+          ["会员", stats.members],
+          ["待审认证", stats.pendingKyc],
+          ["新闻", stats.news],
         ].map(([label, value]) => (
           <div className="stat" key={String(label)}>
             <span className="muted">{label}</span>
@@ -39,9 +41,7 @@ export default function AdminDashboardPage() {
       <div className="panel">
         <h2>最近询价</h2>
         {stats.recent.map((row) => (
-          <p key={row.id}>
-            <b>{row.code}</b> · {row.name} · {row.targetName} · {row.status}
-          </p>
+          <p key={row.id}>{row.code} · {row.name} · {row.targetName} · {row.status}</p>
         ))}
       </div>
     </>

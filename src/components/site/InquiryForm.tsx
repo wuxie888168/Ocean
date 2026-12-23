@@ -8,10 +8,12 @@ export function InquiryForm({
   dict,
   targetName,
   targetCode,
+  targetType,
 }: {
   dict: Dictionary;
   targetName?: string;
   targetCode?: string;
+  targetType?: string;
 }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -35,6 +37,7 @@ export function InquiryForm({
           message: formData.get("message"),
           targetName,
           targetCode,
+          targetType,
         }),
       });
       setSuccess(`${dict.inquirySuccess}: ${data.code}`);

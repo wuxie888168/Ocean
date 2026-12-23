@@ -8,13 +8,14 @@ export default async function ContactPage() {
   const dict = t(await getLocale());
   const site = await getSiteSettings();
   return (
-    <div className="panel narrow wide">
-      <h2>{dict.contactTitle}</h2>
-      <p>{dict.contactLead}</p>
-      <p className="muted">
-        {site.address} · {site.email} · {site.phone}
-      </p>
-      <InquiryForm dict={dict} />
+    <div className="shell">
+      <div className="panel narrow wide">
+        <h1>{dict.nav.contact}</h1>
+        <p className="muted">
+          {site.address} · {site.email} · {site.phone}
+        </p>
+        <InquiryForm dict={dict} />
+      </div>
     </div>
   );
 }

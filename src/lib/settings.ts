@@ -18,9 +18,6 @@ export type HomepageSettings = {
   bannerSubtitle: string;
   buttonText: string;
   buttonLink: string;
-  featuredShip: string;
-  featuredService: string;
-  featuredProduct: string;
   contactBlock: string;
 };
 
@@ -35,30 +32,34 @@ export type MemberAccessSettings = {
   emailCodeEnabled: boolean;
   forceLogin: boolean;
   guestViewShips: boolean;
-  guestViewProducts: boolean;
   guestInquiry: boolean;
+};
+
+export type AdSettings = {
+  homeBanner: string;
+  homeBannerLink: string;
+  listBanner: string;
+  listBannerLink: string;
 };
 
 export const defaultSite: SiteSettings = {
   siteName: "Ocean Marine",
   brandEn: "Ocean Marine",
-  subtitle: "Global Marine Solutions",
+  subtitle: "Global Ship S&P Platform",
   email: "sales@oceanmarine.example",
   phone: "+63 2 8000 1234",
   whatsapp: "+63 917 000 0000",
   address: "Manila, Philippines",
-  seoTitle: "Ocean Marine | Ships & Marine Services",
-  about: "Ocean Marine 提供船舶租售、维修保养及船舶用品综合服务。",
+  seoTitle: "Ocean Marine | Ship Sale, Purchase and Newbuilding",
+  about:
+    "Ocean Marine is a ship sale and purchase platform for second-hand vessels, newbuildings, bidding and related marine services.",
 };
 
 export const defaultHomepage: HomepageSettings = {
-  bannerTitle: "Your Trusted Marine Partner",
-  bannerSubtitle: "Ship Sales · Marine Repair · Marine Products",
-  buttonText: "Explore Our Ships",
-  buttonLink: "/ships",
-  featuredShip: "SHIP-001",
-  featuredService: "SRV-001",
-  featuredProduct: "PRD-001",
+  bannerTitle: "Find the right ship. Close the deal.",
+  bannerSubtitle: "Sale · Purchase · Newbuilding · Bidding · Services",
+  buttonText: "Search ships",
+  buttonLink: "/sale",
   contactBlock: "Manila · Email · WhatsApp",
 };
 
@@ -73,8 +74,14 @@ export const defaultMemberAccess: MemberAccessSettings = {
   emailCodeEnabled: true,
   forceLogin: false,
   guestViewShips: true,
-  guestViewProducts: true,
   guestInquiry: true,
+};
+
+export const defaultAds: AdSettings = {
+  homeBanner: "",
+  homeBannerLink: "",
+  listBanner: "",
+  listBannerLink: "",
 };
 
 async function readSetting<T>(key: string, fallback: T): Promise<T> {
@@ -99,6 +106,9 @@ export async function getI18nSettings() {
 export async function getMemberAccess() {
   return readSetting("memberAccess", defaultMemberAccess);
 }
+export async function getAdSettings() {
+  return readSetting("ads", defaultAds);
+}
 
 export async function saveSetting(key: string, value: unknown) {
   await prisma.setting.upsert({
@@ -110,22 +120,30 @@ export async function saveSetting(key: string, value: unknown) {
 }
 
 export async function invalidatePublicCache() {
-  const redis = getRedis();
-  const keys = await redis.keys("cache:*");
-  if (keys.length) await redis.del(...keys);
+  try {
+    const redis = getRedis();
+    const keys = await redis.keys("cache:*");
+    if (keys.length) await redis.del(...keys);
+  } catch {
+    // cache is optional
+  }
 }
 
 export async function cached<T>(key: string, ttl: number, loader: () => Promise<T>): Promise<T> {
-  const redis = getRedis();
-  const hit = await redis.get(key);
-  if (hit) {
-    try {
-      return JSON.parse(hit) as T;
-    } catch {
-      // ignore broken cache
+  try {
+    const redis = getRedis();
+    const hit = await redis.get(key);
+    if (hit) {
+      try {
+        return JSON.parse(hit) as T;
+      } catch {
+        // ignore broken cache
+      }
     }
+    const data = await loader();
+    await redis.set(key, JSON.stringify(data), "EX", ttl);
+    return data;
+  } catch {
+    return loader();
   }
-  const data = await loader();
-  await redis.set(key, JSON.stringify(data), "EX", ttl);
-  return data;
 }

@@ -1,8 +1,6 @@
 # Ocean Marine
 
-前后台一体的海事业务网站。前台提供船舶、维修、商品、案例、新闻、询价和会员；后台管理内容、询价、会员与权限。数据保存在 MySQL，会话和验证码保存在 Redis。
-
-原型对照文件：`ocean_marine_interactive_prototype_H5 (1).html`
+船舶买卖交易平台。前台提供出售、求购、新造、成交、竞价、服务、资讯和会议；后台管理船源审核、会员认证、竞价和服务商。数据保存在 MySQL，会话和验证码保存在 Redis。
 
 ## 环境
 
@@ -24,37 +22,18 @@ node -v
 cp .env.example .env
 ```
 
-2. 启动数据库，二选一：
-
-**A. 使用本项目 Docker Compose（默认映射 3307 / 6380，避免和本机已有服务冲突）**
+2. 启动数据库：
 
 ```bash
 docker compose up -d
 ```
-
-然后把 `.env` 改成：
-
-```
-DATABASE_URL="mysql://ocean:oceanpass@127.0.0.1:3307/ocean"
-REDIS_URL="redis://127.0.0.1:6380"
-```
-
-**B. 连接本机已有的 MySQL / Redis**
-
-只需修改 `.env` 中的 `DATABASE_URL` 和 `REDIS_URL`。如果 Redis 有密码：
-
-```
-REDIS_URL="redis://:password@127.0.0.1:6379"
-```
-
-首次使用独立库名 `ocean`。Prisma migrate 需要该账号具备建库权限。
 
 3. 安装、迁移、填充示例数据并启动：
 
 ```bash
 npm install
 npx prisma generate
-npx prisma migrate dev
+npx prisma migrate deploy
 npx prisma db seed
 npm run dev
 ```
@@ -65,16 +44,44 @@ npm run dev
 
 ## 默认账号
 
-首次登录后请立即修改密码。
+首次登录后请立即修改密码。开发环境未配置 SMTP 时，验证码会显示在页面提示和服务器日志中。
 
 | 角色 | 邮箱 | 密码 |
 | --- | --- | --- |
 | 管理员 | admin@oceanmarine.example | Admin123! |
 | 编辑 | editor@oceanmarine.example | Editor123! |
 | 客服 | service@oceanmarine.example | Service123! |
-| 会员 | michael@example.com | Member123! |
+| 基础会员 | michael@example.com | Member123! |
+| 中级会员 | john@example.com | Member123! |
+| VIP 会员 | maria@example.com | Member123! |
+| 禁用会员 | david@example.com | Member123! |
 
-开发环境未配置 SMTP 时，验证码会显示在页面提示和服务器日志中。
+## 前台频道
+
+- `/` 首页
+- `/sale` 船舶出售
+- `/purchase` 船舶求购
+- `/newbuilding` 船舶新造
+- `/record` 成交船舶
+- `/auction` 竞价拍卖
+- `/services` 特色服务
+- `/news` 资讯
+- `/conference` 会议
+- `/member` 会员中心
+
+游客和基础会员看到的售价、船名和联系方式为 `***`。中级会员可看联系方式，VIP 可看售价和成交价。
+
+## 测试
+
+先启动开发服务，再执行：
+
+```bash
+npm test
+npm run test:api
+npm run test:e2e
+npm run lint
+npm run build
+```
 
 ## 宝塔 Docker 部署
 

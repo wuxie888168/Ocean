@@ -5,14 +5,15 @@ import { fail, ok } from "@/lib/http";
 export async function GET() {
   const session = await requireAdmin();
   if (!session) return fail("Unauthorized", 401);
-  const [ships, services, products, inquiries, members, news, recent] = await Promise.all([
-    prisma.content.count({ where: { type: "SHIP" } }),
-    prisma.content.count({ where: { type: "SERVICE" } }),
-    prisma.content.count({ where: { type: "PRODUCT" } }),
+  const [listings, purchases, auctions, inquiries, members, news, pendingKyc, recent] = await Promise.all([
+    prisma.vesselListing.count(),
+    prisma.purchaseRequest.count(),
+    prisma.auctionLot.count(),
     prisma.inquiry.count({ where: { status: "NEW" } }),
     prisma.member.count(),
     prisma.content.count({ where: { type: "NEWS" } }),
+    prisma.member.count({ where: { kycStatus: "PENDING" } }),
     prisma.inquiry.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
   ]);
-  return ok({ ships, services, products, inquiries, members, news, recent });
+  return ok({ listings, purchases, auctions, inquiries, members, news, pendingKyc, recent });
 }

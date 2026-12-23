@@ -17,6 +17,7 @@ export async function POST(request: Request) {
     message?: string;
     targetName?: string;
     targetCode?: string;
+    targetType?: "LISTING" | "PURCHASE" | "AUCTION" | "SERVICE" | "GENERAL";
   }>(request);
   const name = body.name?.trim();
   const email = body.email?.trim().toLowerCase();
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
       phone: body.phone || "",
       whatsapp: body.whatsapp || "",
       message,
+      targetType: body.targetType || "GENERAL",
       targetName: body.targetName || "",
       targetCode: body.targetCode || "",
       memberId: member?.memberId,

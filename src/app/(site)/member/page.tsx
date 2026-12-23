@@ -1,49 +1,31 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getMemberSession } from "@/lib/auth";
 import { getLocale, t } from "@/lib/i18n";
 
 export default async function MemberPage() {
-  const member = await getMemberSession();
-  if (!member) redirect("/login");
+  const session = await getMemberSession();
+  if (!session) redirect("/login");
   const dict = t(await getLocale());
-  const inquiries = await prisma.inquiry.findMany({
-    where: { OR: [{ memberId: member.memberId }, { email: member.email }] },
-    orderBy: { createdAt: "desc" },
-  });
+  const member = await prisma.member.findUnique({ where: { id: session.memberId } });
+  if (!member) redirect("/login");
   return (
-    <div className="panel">
-      <h2>{dict.memberTitle}</h2>
-      <p>
-        {member.name} · {member.email} · {member.code}
-      </p>
-      <h3>{dict.myInquiries}</h3>
-      {inquiries.length ? (
-        <div className="tablewrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Target</th>
-                <th>Status</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {inquiries.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.code}</td>
-                  <td>{row.targetName || "-"}</td>
-                  <td>{row.status}</td>
-                  <td>{row.createdAt.toISOString().slice(0, 10)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <div className="shell">
+      <div className="panel">
+        <h1>{dict.memberTitle}</h1>
+        <p>
+          {member.name} · {member.email} · {member.code} · {dict.memberLevel[member.level]} · {member.kycStatus}
+        </p>
+        <div className="member-nav">
+          <Link href="/member/listings">{dict.myListings}</Link>
+          <Link href="/member/purchases">{dict.myPurchases}</Link>
+          <Link href="/member/auctions">{dict.myAuctions}</Link>
+          <Link href="/member/kyc">{dict.myKyc}</Link>
+          <Link href="/sell">{dict.sellShips}</Link>
+          <Link href="/buy">{dict.buyShips}</Link>
         </div>
-      ) : (
-        <div className="empty">{dict.empty}</div>
-      )}
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
-import type { Member, Role, User } from "@prisma/client";
+import type { Member, MemberLevel, Role, User } from "@prisma/client";
 import { prisma } from "./prisma";
 import { getRedis } from "./redis";
 import {
@@ -27,6 +27,7 @@ export type MemberSession = {
   email: string;
   name: string;
   code: string;
+  level: MemberLevel;
 };
 
 function sessionKey(id: string) {
@@ -75,6 +76,7 @@ export async function createMemberSession(member: Member) {
     email: member.email,
     name: member.name,
     code: member.code,
+    level: member.level,
   });
 }
 

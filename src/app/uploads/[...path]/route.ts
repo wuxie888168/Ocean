@@ -8,6 +8,7 @@ const TYPES: Record<string, string> = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".mp4": "video/mp4",
+  ".pdf": "application/pdf",
 };
 
 export async function GET(_request: Request, ctx: { params: Promise<{ path: string[] }> }) {

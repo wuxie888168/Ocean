@@ -1,22 +1,22 @@
-import Link from "next/link";
+import { getPublishedBySlug } from "@/lib/content";
 import { getLocale, t } from "@/lib/i18n";
 import { getSiteSettings } from "@/lib/settings";
 import { guardPublicAccess } from "@/lib/guard";
 
 export default async function AboutPage() {
   await guardPublicAccess();
-  const dict = t(await getLocale());
-  const site = await getSiteSettings();
+  const locale = await getLocale();
+  const dict = t(locale);
+  const [site, page] = await Promise.all([getSiteSettings(), getPublishedBySlug("about", locale)]);
   return (
-    <div className="panel">
-      <h2>{dict.aboutTitle}</h2>
-      <p>{site.about || dict.aboutBody}</p>
-      <p className="muted">
-        {site.address} · {site.email} · {site.phone} · WhatsApp {site.whatsapp}
-      </p>
-      <Link className="btn" href="/contact">
-        {dict.contactUs}
-      </Link>
+    <div className="shell">
+      <div className="panel">
+        <h1>{page?.displayName || dict.nav.about}</h1>
+        <p>{page?.displayDescription || site.about}</p>
+        <p className="muted">
+          {site.address} · {site.email} · {site.phone}
+        </p>
+      </div>
     </div>
   );
 }

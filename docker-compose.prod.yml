@@ -11,7 +11,7 @@ services:
       - ocean_mysql_data:/var/lib/mysql
       - ./docker/mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uocean", "-poceanpass"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uocean -p$$MYSQL_PASSWORD"]
       interval: 5s
       timeout: 5s
       retries: 30
