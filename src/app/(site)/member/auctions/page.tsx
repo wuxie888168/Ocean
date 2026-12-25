@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getMemberSession } from "@/lib/auth";
@@ -19,7 +20,10 @@ export default async function MemberAuctionsPage() {
         {apps.length ? (
           apps.map((app) => (
             <p key={app.id}>
-              {app.lot.code} · {app.status === "DEPOSIT_CONFIRMED" ? dict.deposit : dict.depositPending}
+              <Link className="list-row-link" href={`/auction/${app.lot.code}`}>
+                {app.lot.code} · {dict.listingStatus[app.lot.status as keyof typeof dict.listingStatus] || app.lot.status} ·{" "}
+                {app.status === "DEPOSIT_CONFIRMED" ? dict.deposit : app.status === "REJECTED" ? dict.kycStatus.REJECTED : dict.depositPending}
+              </Link>
             </p>
           ))
         ) : (
@@ -29,7 +33,9 @@ export default async function MemberAuctionsPage() {
         {bids.length ? (
           bids.map((bid) => (
             <p key={bid.id}>
-              {bid.lot.code} · {bid.amount}
+              <Link className="list-row-link" href={`/auction/${bid.lot.code}`}>
+                {bid.lot.code} · {bid.amount}
+              </Link>
             </p>
           ))
         ) : (

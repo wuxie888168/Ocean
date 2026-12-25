@@ -3,7 +3,18 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 
-type Row = { id: string; code: string; shipName: string; shipType: string; priceAmount: number | null };
+type Row = {
+  id: string;
+  code: string;
+  shipName: string;
+  shipType: string;
+  priceAmount: number | null;
+  buyerCountry: string;
+  sellerCountry: string;
+  dwt: number | null;
+  dealDate: string;
+  scope: string;
+};
 
 export default function Page() {
   const [rows, setRows] = useState<Row[]>([]);
@@ -48,10 +59,32 @@ export default function Page() {
       </div>
       <div className="panel tablewrap">
         <table>
-          <thead><tr><th>编号</th><th>船名</th><th>船型</th><th>价格</th></tr></thead>
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>船名</th>
+              <th>船型</th>
+              <th>载重吨</th>
+              <th>买方</th>
+              <th>卖方</th>
+              <th>价格</th>
+              <th>范围</th>
+              <th>成交日期</th>
+            </tr>
+          </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id}><td>{row.code}</td><td>{row.shipName}</td><td>{row.shipType}</td><td>{row.priceAmount}</td></tr>
+              <tr key={row.id}>
+                <td>{row.code}</td>
+                <td>{row.shipName}</td>
+                <td>{row.shipType}</td>
+                <td>{row.dwt ?? "-"}</td>
+                <td>{row.buyerCountry || "-"}</td>
+                <td>{row.sellerCountry || "-"}</td>
+                <td>{row.priceAmount ?? "-"}</td>
+                <td>{row.scope === "DOMESTIC" ? "国内" : "国际"}</td>
+                <td>{String(row.dealDate).slice(0, 10)}</td>
+              </tr>
             ))}
           </tbody>
         </table>

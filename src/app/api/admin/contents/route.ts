@@ -10,10 +10,12 @@ export async function GET(request: NextRequest) {
   const session = await requireAdmin(["ADMINISTRATOR", "EDITOR"]);
   if (!session) return fail("Unauthorized", 401);
   const type = request.nextUrl.searchParams.get("type") as ContentType | null;
+  const status = request.nextUrl.searchParams.get("status") as ContentStatus | null;
   const q = request.nextUrl.searchParams.get("q")?.trim();
   const rows = await prisma.content.findMany({
     where: {
       ...(type ? { type } : {}),
+      ...(status ? { status } : {}),
       ...(q ? { OR: [{ name: { contains: q } }, { code: { contains: q } }] } : {}),
     },
     include: { translations: true },

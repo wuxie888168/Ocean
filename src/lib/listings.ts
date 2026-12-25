@@ -12,6 +12,7 @@ import {
   maskText,
   type Viewer,
 } from "./mask";
+import { listingCover } from "./media";
 import { shipTypeName } from "./ship-types";
 import type { Locale } from "./constants";
 
@@ -70,14 +71,20 @@ export function presentListing(row: ListingRow, viewer: Viewer, locale: Locale) 
     maintenance: row.maintenance,
     surveyNote: row.surveyNote,
     remarks: row.remarks,
-    coverUrl: row.coverUrl,
-    photos: Array.isArray(row.photos) ? (row.photos as string[]) : [],
+    coverUrl: listingCover(row.shipType.slug, row.coverUrl, row.kind),
+    photos: Array.isArray(row.photos) && row.photos.length ? (row.photos as string[]) : [listingCover(row.shipType.slug, row.coverUrl, row.kind)],
+    enginePhotos: Array.isArray((row.extraSpecs as { enginePhotos?: unknown } | null)?.enginePhotos)
+      ? ((row.extraSpecs as { enginePhotos: string[] }).enginePhotos)
+      : [],
+    videos: ((row.extraSpecs as { videos?: Record<string, string> } | null)?.videos || {}) as Record<string, string>,
+    certFiles: ((row.extraSpecs as { certFiles?: Record<string, string> } | null)?.certFiles || {}) as Record<string, string>,
+    portOfRegistry: String((row.extraSpecs as { portOfRegistry?: string } | null)?.portOfRegistry || ""),
+    extraSpecs: row.extraSpecs,
     hasClassCert: row.hasClassCert,
     hasGa: row.hasGa,
     hasOwnership: row.hasOwnership,
     hasNationality: row.hasNationality,
     hasEquipmentList: row.hasEquipmentList,
-    extraSpecs: row.extraSpecs,
     viewCount: row.viewCount,
     publishedAt: row.publishedAt,
     memberId: row.memberId,

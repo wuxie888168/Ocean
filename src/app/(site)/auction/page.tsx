@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ClickableRow } from "@/components/site/ClickableRow";
 import { prisma } from "@/lib/prisma";
 import { refreshOpenAuctions } from "@/lib/auction";
 import { formatBuildDate, formatDimensions } from "@/lib/mask";
@@ -23,7 +23,7 @@ export default async function AuctionPage() {
         <h3>{dict.auctionProcess}</h3>
         <p>1. {dict.applyBid} → 2. {dict.deposit} → 3. {dict.bidNow} → 4. {dict.closed}</p>
       </div>
-      <div className="panel tablewrap">
+      <div className="panel tablewrap ship-table">
         <table>
           <thead>
             <tr>
@@ -40,10 +40,8 @@ export default async function AuctionPage() {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id}>
-                <td>
-                  <Link href={`/auction/${row.code}`}>{shipTypeName(row.shipType, locale)}</Link>
-                </td>
+              <ClickableRow key={row.id} href={`/auction/${row.code}`}>
+                <td>{shipTypeName(row.shipType, locale)}</td>
                 <td>{row.classSociety}</td>
                 <td>{row.flag}</td>
                 <td>{row.buildPlace}</td>
@@ -54,7 +52,7 @@ export default async function AuctionPage() {
                 </td>
                 <td>{dict.listingStatus[row.status as keyof typeof dict.listingStatus] || row.status}</td>
                 <td>{row.code}</td>
-              </tr>
+              </ClickableRow>
             ))}
           </tbody>
         </table>

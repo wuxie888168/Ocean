@@ -1,46 +1,42 @@
-"use client";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ChannelBanner } from "@/components/site/ChannelBanner";
+import { ProviderApplyForm } from "@/components/site/ProviderApplyForm";
+import { prisma } from "@/lib/prisma";
+import { getMemberSession } from "@/lib/auth";
+import { getLocale, t } from "@/lib/i18n";
 
-import { useState } from "react";
-import { api } from "@/lib/client";
-
-export default function ProviderApplyPage() {
-  const [message, setMessage] = useState("");
+export default async function ProviderApplyPage() {
+  const session = await getMemberSession();
+  if (!session) redirect("/login?next=/services/apply");
+  const locale = await getLocale();
+  const dict = t(locale);
+  const categories = await prisma.serviceCategory.findMany({ orderBy: { sortOrder: "asc" } });
   return (
-    <div className="shell">
-      <div className="panel narrow wide">
-        <h1>Service provider application</h1>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const form = new FormData(e.currentTarget);
-            try {
-              await api("/api/member/providers", {
-                method: "POST",
-                body: JSON.stringify({
-                  categorySlug: form.get("categorySlug"),
-                  name: form.get("name"),
-                  intro: form.get("intro"),
-                  contactName: form.get("contactName"),
-                  phone: form.get("phone"),
-                  email: form.get("email"),
-                }),
-              });
-              setMessage("Application submitted");
-            } catch (err) {
-              setMessage(err instanceof Error ? err.message : "Failed");
-            }
-          }}
-        >
-          <div className="field"><label>Category slug</label><input name="categorySlug" defaultValue="valuation" required /></div>
-          <div className="field"><label>Company</label><input name="name" required /></div>
-          <div className="field"><label>Introduction</label><textarea name="intro" required /></div>
-          <div className="field"><label>Contact</label><input name="contactName" required /></div>
-          <div className="field"><label>Phone</label><input name="phone" /></div>
-          <div className="field"><label>Email</label><input name="email" type="email" required /></div>
-          {message ? <div className="notice">{message}</div> : null}
-          <button>Submit</button>
-        </form>
+    <>
+      <ChannelBanner
+        dict={dict}
+        title={dict.becomeProvider}
+        subtitle={dict.applyProviderLead}
+        promo={dict.servicePromo}
+        actionHref="/services"
+        actionLabel={dict.nav.services}
+      />
+      <div className="w1300">
+        <div className="channel-panel">
+          <p className="crumb">
+            <Link href="/">{dict.nav.home}</Link> / <Link href="/services">{dict.nav.services}</Link> / {dict.becomeProvider}
+          </p>
+          <h2>{dict.becomeProvider}</h2>
+          <ProviderApplyForm
+            dict={dict}
+            categories={categories.map((item) => ({
+              slug: item.slug,
+              name: locale === "CN" ? item.nameZh : locale === "TL" ? item.nameTl : item.nameEn,
+            }))}
+          />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

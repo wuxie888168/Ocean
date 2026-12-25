@@ -1,28 +1,62 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Content, ContentStatus, ContentTranslation, ContentType } from "@prisma/client";
 import { api } from "@/lib/client";
+import { AdminListBar } from "@/components/admin/AdminListBar";
+import { StatusPill } from "@/components/admin/StatusPill";
+import { CONTENT_STATUS_LABEL, nextContentStatuses } from "@/lib/status";
 
 type Row = Content & { translations: ContentTranslation[] };
 
-const STATUSES: ContentStatus[] = ["PUBLISHED", "DRAFT", "PENDING", "DISABLED"];
+const TABS = [
+  { key: "", label: "全部" },
+  { key: "PUBLISHED", label: "已发布" },
+  { key: "DRAFT", label: "草稿" },
+  { key: "PENDING", label: "待审核" },
+  { key: "DISABLED", label: "已停用" },
+];
 
 export function ContentManager({ type }: { type: ContentType }) {
   const [rows, setRows] = useState<Row[]>([]);
+  const [allRows, setAllRows] = useState<Row[]>([]);
   const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
   const [editing, setEditing] = useState<Partial<Row> | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
-  async function load(search = q) {
-    const data = await api<Row[]>(`/api/admin/contents?type=${type}&q=${encodeURIComponent(search)}`);
-    setRows(data);
+  async function load(search = q, nextStatus = status) {
+    const params = new URLSearchParams({ type, q: search });
+    if (nextStatus) params.set("status", nextStatus);
+    const [filtered, all] = await Promise.all([
+      api<Row[]>(`/api/admin/contents?${params.toString()}`),
+      api<Row[]>(`/api/admin/contents?type=${type}`),
+    ]);
+    setRows(filtered);
+    setAllRows(all);
   }
 
   useEffect(() => {
-    load("").catch((err) => setError(err.message));
+    load("", "").catch((err) => setError(err.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type]);
+
+  const counts = useMemo(() => {
+    const map: Record<string, number> = { "": allRows.length };
+    for (const row of allRows) map[row.status] = (map[row.status] || 0) + 1;
+    return map;
+  }, [allRows]);
+
+  async function changeStatus(row: Row, next: ContentStatus) {
+    try {
+      await api(`/api/admin/contents/${row.id}`, { method: "PATCH", body: JSON.stringify({ status: next }) });
+      setNotice(`${row.code} 已更新为${CONTENT_STATUS_LABEL[next]}`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "状态更新失败");
+    }
+  }
 
   async function save(form: FormData) {
     const payload = {
@@ -60,6 +94,7 @@ export function ContentManager({ type }: { type: ContentType }) {
       await api("/api/admin/contents", { method: "POST", body: JSON.stringify(payload) });
     }
     setEditing(null);
+    setNotice("内容已保存");
     await load();
   }
 
@@ -69,28 +104,62 @@ export function ContentManager({ type }: { type: ContentType }) {
   return (
     <div className="panel">
       {error ? <div className="notice error">{error}</div> : null}
+      {notice ? <div className="notice ok">{notice}</div> : null}
       <div className="toolbar">
-        <input
-          placeholder="搜索编号或名称"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && load()}
-          style={{ maxWidth: 320 }}
-        />
-        <button onClick={() => load()}>搜索</button>
         <button onClick={() => setEditing({ status: "DRAFT" })}>＋ 新增内容</button>
       </div>
-      <div className="grid">
-        {rows.map((row) => (
-          <article className="item" key={row.id} onClick={() => setEditing(row)}>
-            <span className="pill">{row.status}</span>
-            <h3>{row.name}</h3>
-            <p>
-              {row.code} · {row.subtitle}
-            </p>
-            <span className="muted smalltext">查看 / 编辑 →</span>
-          </article>
-        ))}
+      <AdminListBar
+        tabs={TABS}
+        active={status}
+        counts={counts}
+        query={q}
+        placeholder="搜索编号或名称"
+        onTab={(key) => {
+          setStatus(key);
+          load(q, key).catch((err) => setError(err.message));
+        }}
+        onQuery={setQ}
+        onSearch={() => load().catch((err) => setError(err.message))}
+      />
+      <div className="tablewrap">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>名称</th>
+              <th>副标题</th>
+              <th>状态</th>
+              <th>更新</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <td>{row.code}</td>
+                <td className="wrap">{row.name}</td>
+                <td>{row.subtitle || "-"}</td>
+                <td>
+                  <StatusPill status={row.status} labels={CONTENT_STATUS_LABEL} />
+                </td>
+                <td>{String(row.updatedAt).slice(0, 10)}</td>
+                <td>
+                  <div className="row-actions">
+                    <button className="small secondary" onClick={() => setEditing(row)}>
+                      编辑
+                    </button>
+                    {nextContentStatuses(row.status).map((next) => (
+                      <button key={next} className="small" onClick={() => changeStatus(row, next as ContentStatus)}>
+                        {CONTENT_STATUS_LABEL[next]}
+                      </button>
+                    ))}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!rows.length ? <div className="empty">暂无内容</div> : null}
       </div>
       {editing ? (
         <div className="modalback">
@@ -142,9 +211,13 @@ export function ContentManager({ type }: { type: ContentType }) {
               <div className="field">
                 <label>内容状态</label>
                 <select name="status" defaultValue={editing.status || "DRAFT"}>
-                  {STATUSES.map((status) => (
-                    <option key={status}>{status}</option>
-                  ))}
+                  {[editing.status || "DRAFT", ...nextContentStatuses(editing.status || "DRAFT")]
+                    .filter((item, index, list) => list.indexOf(item) === index)
+                    .map((item) => (
+                      <option key={item} value={item}>
+                        {CONTENT_STATUS_LABEL[item] || item}
+                      </option>
+                    ))}
                 </select>
               </div>
               <h3>简体中文</h3>

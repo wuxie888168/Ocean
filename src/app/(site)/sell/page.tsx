@@ -3,19 +3,33 @@ import { ListingForm } from "@/components/site/ListingForm";
 import { prisma } from "@/lib/prisma";
 import { getMemberSession } from "@/lib/auth";
 import { getLocale, t } from "@/lib/i18n";
-import { shipTypeName } from "@/lib/ship-types";
+import { listParentShipTypes } from "@/lib/catalog";
 
-export default async function SellPage() {
-  const member = await getMemberSession();
+export default async function SellPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const session = await getMemberSession();
+  if (!session) redirect("/login?next=/sell");
+  const member = await prisma.member.findUnique({ where: { id: session.memberId } });
   if (!member) redirect("/login?next=/sell");
   const locale = await getLocale();
   const dict = t(locale);
-  const types = await prisma.shipType.findMany({ where: { parentId: { not: null } }, orderBy: { nameEn: "asc" } });
+  const raw = await searchParams;
+  const kind = raw.kind === "NEWBUILDING" || raw.kind === "PROPOSED" ? raw.kind : "SECOND_HAND";
+  const groups = await listParentShipTypes(locale);
   return (
     <div className="shell">
       <div className="panel">
-        <h1>{dict.publishSale}</h1>
-        <ListingForm dict={dict} types={types.map((type) => ({ id: type.id, name: shipTypeName(type, locale) }))} />
+        <h1>{kind === "SECOND_HAND" ? dict.publishSale : dict.publishNewbuilding}</h1>
+        <ListingForm
+          dict={dict}
+          locale={locale}
+          kind={kind}
+          groups={groups}
+          defaults={{ name: member.name, phone: member.phone, email: member.email, posterRole: member.posterRole }}
+        />
       </div>
     </div>
   );

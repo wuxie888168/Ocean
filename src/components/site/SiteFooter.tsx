@@ -19,13 +19,15 @@ export function SiteFooter({ dict, address, email, phone }: { dict: Dictionary; 
           <p><Link href="/purchase">{dict.nav.purchase}</Link></p>
           <p><Link href="/newbuilding">{dict.nav.newbuilding}</Link></p>
           <p><Link href="/auction">{dict.nav.auction}</Link></p>
+          <p><Link href="/record">{dict.nav.record}</Link></p>
         </div>
         <div>
           <h4>{dict.helpCenter}</h4>
           <p><Link href="/help">{dict.helpCenter}</Link></p>
           <p><Link href="/sell">{dict.sellShips}</Link></p>
           <p><Link href="/buy">{dict.buyShips}</Link></p>
-          <p><Link href="/services/valuation">{dict.services.valuation}</Link></p>
+          <p><Link href="/services">{dict.nav.services}</Link></p>
+          <p><Link href="/news">{dict.nav.news}</Link></p>
         </div>
         <div>
           <h4>{dict.nav.about}</h4>
@@ -36,6 +38,7 @@ export function SiteFooter({ dict, address, email, phone }: { dict: Dictionary; 
           <p><Link href="/sitemap">{dict.sitemap}</Link></p>
         </div>
       </div>
+      <div className="footer-copy">Copyright © 2026 Ocean Marine. All Rights Reserved.</div>
     </footer>
   );
 }

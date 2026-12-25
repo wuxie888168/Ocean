@@ -27,4 +27,11 @@ describe("public APIs", () => {
     const { response } = await json("/api/admin/listings");
     expect(response.status).toBe(401);
   });
+
+  it("requires member session for listing photo upload", async () => {
+    const form = new FormData();
+    form.set("file", new File(["demo"], "ship.jpg", { type: "image/jpeg" }));
+    const { response } = await json("/api/member/media", { method: "POST", body: form });
+    expect(response.status).toBe(401);
+  });
 });

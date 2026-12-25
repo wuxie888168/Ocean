@@ -10,6 +10,7 @@ async function check(path, expectText) {
 
 const pages = [
   ["/", "To sell ships"],
+  ["/sale?type=bulk-carrier", "SS10001"],
   ["/sale", "SS10001"],
   ["/listing/SS10001", "***"],
   ["/purchase", "SP10001"],

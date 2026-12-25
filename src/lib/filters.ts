@@ -72,14 +72,4 @@ export function listingWhere(filters: ListingFilters, publishedOnly = true) {
   return where;
 }
 
-export function canTransitListing(from: string, to: string) {
-  const allowed: Record<string, string[]> = {
-    DRAFT: ["PENDING", "DISABLED"],
-    PENDING: ["PUBLISHED", "REJECTED", "DRAFT"],
-    PUBLISHED: ["SOLD", "DISABLED", "PENDING"],
-    REJECTED: ["PENDING", "DRAFT", "DISABLED"],
-    SOLD: ["PUBLISHED", "DISABLED"],
-    DISABLED: ["DRAFT", "PUBLISHED"],
-  };
-  return allowed[from]?.includes(to) ?? false;
-}
+export { canTransitListing } from "./status";

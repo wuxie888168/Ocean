@@ -135,14 +135,32 @@ async function main() {
     { code: "SN10001", kind: "NEWBUILDING", status: "PUBLISHED", title: "27600 T Container Ship Newbuilding", type: "CONT", classSociety: "ZC", flag: "China", buildPlace: "China", buildYear: 2027, buildMonth: 6, loa: 156.3, beam: 27.3, depth: 13.8, dwt: 27600, teu: 1510, price: 28000000, currency: "USD", posterRole: "PLATFORM", vesselName: "NB Box 1510" },
     { code: "SN10002", kind: "NEWBUILDING", status: "PUBLISHED", title: "4500 T Chemical Tanker Newbuilding", type: "CHEM", classSociety: "CCS", flag: "China", buildPlace: "China", buildYear: 2027, buildMonth: 3, loa: 99.85, beam: 16, depth: 8.1, dwt: 4500, price: 12500000, currency: "USD", posterRole: "PLATFORM", vesselName: "NB Chem 45" },
     { code: "SN10003", kind: "PROPOSED", status: "PUBLISHED", title: "Proposed 8000 T MPP", type: "MPP", classSociety: "CCS", flag: "Philippines", buildPlace: "China", buildYear: 2028, buildMonth: 1, loa: 119, beam: 20, depth: 10, dwt: 8000, price: 15000000, currency: "USD", posterRole: "SHIPOWNER", vesselName: "Proposed MPP 8" },
+    { code: "SS10009", kind: "SECOND_HAND", status: "PUBLISHED", title: "8200 T General Cargo Ship For Sale", type: "GC", classSociety: "CCS", flag: "China", buildPlace: "China", buildYear: 2013, buildMonth: 4, loa: 122.6, beam: 19.8, depth: 9.6, dwt: 8200, price: 4100000, currency: "USD", posterRole: "PLATFORM", vesselName: "MV Harbor Grain" },
+    { code: "SS10010", kind: "SECOND_HAND", status: "PUBLISHED", title: "12500 T Crude Oil Tanker For Sale", type: "CRUDE", classSociety: "ABS", flag: "Panama", buildPlace: "South Korea", buildYear: 2009, buildMonth: 10, loa: 144.2, beam: 22.6, depth: 12.1, dwt: 12500, price: 8700000, currency: "USD", posterRole: "SHIPOWNER", vesselName: "MT Pacific Line" },
+    { code: "SS10011", kind: "SECOND_HAND", status: "PUBLISHED", title: "6800 T Chemical Tanker For Sale", type: "CHEM", classSociety: "CCS", flag: "Singapore", buildPlace: "China", buildYear: 2014, buildMonth: 7, loa: 118.4, beam: 17.2, depth: 8.8, dwt: 6800, price: 6900000, currency: "USD", posterRole: "AGENCY", vesselName: "MT Chem Star" },
+    { code: "SS10012", kind: "SECOND_HAND", status: "PUBLISHED", title: "3200 T Split Hopper Barge For Sale", type: "SPLIT", classSociety: "CCS", flag: "China", buildPlace: "China", buildYear: 2017, buildMonth: 5, loa: 78.5, beam: 16.8, depth: 5.2, dwt: 3200, price: 1650000, currency: "USD", posterRole: "SHIPOWNER", vesselName: "BD Split 12" },
   ];
+
+  function coverFor(type: string, kind: string) {
+    if (kind === "NEWBUILDING" || kind === "PROPOSED") return "/media/ship-newbuild.jpg";
+    if (["PRODUCT", "CRUDE", "CHEM", "LNG", "LPG", "BUNKER"].includes(type)) return "/media/ship-tanker.jpg";
+    if (["CONT", "RORO"].includes(type)) return "/media/ship-container.jpg";
+    if (["DECKBARGE", "SPLIT", "NOPROP", "ACCOM"].includes(type)) return "/media/ship-barge.jpg";
+    if (["HTUG", "OTUG", "CTUG", "AHTS", "PSV"].includes(type)) return "/media/ship-tug.jpg";
+    return "/media/ship-bulk.jpg";
+  }
 
   const owner = await prisma.member.findUnique({ where: { email: "michael@example.com" } });
 
   for (const item of listings) {
     await prisma.vesselListing.upsert({
       where: { code: item.code },
-      update: { title: item.title, status: item.status },
+      update: {
+        title: item.title,
+        status: item.status,
+        coverUrl: coverFor(item.type, item.kind),
+        photos: [coverFor(item.type, item.kind)],
+      },
       create: {
         code: item.code,
         slug: item.code.toLowerCase(),
@@ -171,7 +189,8 @@ async function main() {
         maintenance: "Average",
         surveyNote: "Docking survey within 12 months",
         remarks: "Demo listing for Ocean Marine platform.",
-        photos: [],
+        coverUrl: coverFor(item.type, item.kind),
+        photos: [coverFor(item.type, item.kind)],
         extraSpecs: { mePower: "3200kw", speed: "12kn" },
         contactName: "Ocean Marine Desk",
         contactPhone: "+63 2 8000 1234",
@@ -223,6 +242,8 @@ async function main() {
     { code: "DL10002", shipName: "MT Blue Harbor", shipType: "Product Oil Tanker", buyer: "Singapore buyer", seller: "Chinese seller", price: 3980000, dwt: 6650, scope: "INTERNATIONAL" as const, date: "2026-03-18" },
     { code: "DL10003", shipName: "MV Box Line 8", shipType: "Container Ship", buyer: "Philippine buyer", seller: "Hong Kong seller", price: 7200000, dwt: 16800, scope: "INTERNATIONAL" as const, date: "2025-12-09" },
     { code: "DL10004", shipName: "TB Harbor 6", shipType: "Harbor Tug", buyer: "Philippine buyer", seller: "Chinese seller", price: 1980000, dwt: 0, scope: "INTERNATIONAL" as const, date: "2026-06-02" },
+    { code: "DL10005", shipName: "MV Harbor Grain", shipType: "General Cargo Ship", buyer: "Chinese buyer", seller: "Chinese seller", price: 3850000, dwt: 8200, scope: "DOMESTIC" as const, date: "2026-05-21" },
+    { code: "DL10006", shipName: "MT Pacific Line", shipType: "Crude Oil Tanker", buyer: "Singapore buyer", seller: "Korean seller", price: 8200000, dwt: 12500, scope: "INTERNATIONAL" as const, date: "2026-04-16" },
   ];
   for (const item of deals) {
     await prisma.dealRecord.upsert({
@@ -345,7 +366,7 @@ async function main() {
         id: `provider-${item.slug}`,
         categoryId: category.id,
         name: `Ocean Marine ${item.nameEn}`,
-        intro: item.summary,
+        intro: item.summaryZh,
         contactName: "Service Desk",
         phone: "+63 2 8000 1234",
         email: "service@oceanmarine.example",
@@ -357,6 +378,9 @@ async function main() {
   const pages = [
     { code: "NEWS-001", slug: "news-001", type: "NEWS" as const, name: "Owners return to modern bulk carrier purchases", subtitle: "Market · 2026-12-18", description: "Demo news on second-hand bulk carrier demand in Asia.", zh: { name: "船东重新采购现代化散货船", subtitle: "市场 · 2026-12-18", description: "亚洲二手散货船需求回升。" } },
     { code: "NEWS-002", slug: "news-002", type: "NEWS" as const, name: "Shipyards report fuller newbuilding slots", subtitle: "Newbuilding · 2026-12-10", description: "Demo news on yard capacity and delivery windows.", zh: { name: "船厂新造船位趋于饱和", subtitle: "新造 · 2026-12-10", description: "船厂产能与交船窗口趋紧。" } },
+    { code: "NEWS-003", slug: "news-003", type: "NEWS" as const, name: "Product tanker fixtures stay active in Asia", subtitle: "Market · 2026-12-16", description: "Charterers continue to take modern MR and LR tonnage.", zh: { name: "亚洲成品油轮成交保持活跃", subtitle: "市场 · 2026-12-16", description: "租家继续吸纳现代化 MR 与 LR 型运力。" } },
+    { code: "NEWS-004", slug: "news-004", type: "NEWS" as const, name: "Regional yards win feeder container orders", subtitle: "Newbuilding · 2026-12-12", description: "Feeder container orders support yard employment into 2027.", zh: { name: "区域船厂再获支线集装箱船订单", subtitle: "新造 · 2026-12-12", description: "支线箱船订单支撑船厂至 2027 年的生产安排。" } },
+    { code: "NEWS-005", slug: "news-005", type: "NEWS" as const, name: "Inspection demand rises ahead of year-end sales", subtitle: "Market · 2026-12-08", description: "Buyers request more condition surveys before closing second-hand deals.", zh: { name: "年末成交前勘验需求上升", subtitle: "市场 · 2026-12-08", description: "买家在二手船成交前更多要求船况勘验。" } },
     { code: "PAGE-ABOUT", slug: "about", type: "PAGE" as const, name: "About Ocean Marine", subtitle: "Platform introduction", description: "Ocean Marine connects shipowners, brokers and buyers for sale, purchase, newbuilding and related services.", zh: { name: "关于 Ocean Marine", subtitle: "平台介绍", description: "Ocean Marine 连接船东、经纪人和买家，提供船舶出售、求购、新造及相关服务。" } },
     { code: "PAGE-HELP", slug: "help", type: "PAGE" as const, name: "Help Center", subtitle: "How to buy or sell", description: "Register, publish a listing, wait for review, then contact the other party through the platform.", zh: { name: "帮助中心", subtitle: "如何买卖船舶", description: "注册后发布信息，等待审核，再通过平台联系对方。" } },
     { code: "PAGE-PRIVACY", slug: "privacy", type: "PAGE" as const, name: "Privacy Policy", subtitle: "Privacy", description: "We use account and listing data only to operate the ship trading platform.", zh: { name: "隐私政策", subtitle: "隐私", description: "我们仅将账户和船舶信息用于运营船舶交易平台。" } },

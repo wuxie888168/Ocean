@@ -17,8 +17,13 @@ export async function listParentShipTypes(locale: Locale) {
     orderBy: { sortOrder: "asc" },
   });
   return rows.map((row) => ({
+    id: row.id,
     slug: row.slug,
     name: shipTypeName(row, locale),
-    children: row.children.map((child) => ({ slug: child.slug, name: shipTypeName(child, locale) })),
+    children: row.children.map((child) => ({
+      id: child.id,
+      slug: child.slug,
+      name: shipTypeName(child, locale),
+    })),
   }));
 }

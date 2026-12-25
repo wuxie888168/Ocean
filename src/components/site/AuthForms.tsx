@@ -96,8 +96,6 @@ export function LoginForm({ dict }: { dict: Dictionary }) {
   const state = useAuthState();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [code, setCode] = useState("");
-  useCooldown(state.cooldown, state.setCooldown);
 
   return (
     <form
@@ -108,7 +106,7 @@ export function LoginForm({ dict }: { dict: Dictionary }) {
         try {
           await api("/api/auth/login", {
             method: "POST",
-            body: JSON.stringify({ email, password, code }),
+            body: JSON.stringify({ email, password }),
           });
           const next = new URLSearchParams(window.location.search).get("next");
           router.push(next && next.startsWith("/") ? next : "/member");
@@ -122,32 +120,24 @@ export function LoginForm({ dict }: { dict: Dictionary }) {
     >
       <p className="muted smalltext">{dict.demoAccounts}</p>
       <div className="field">
-        <label>{dict.fields.email}</label>
-        <input name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input name="email" type="email" required placeholder={dict.fields.email} value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <div className="field">
-        <label>{dict.fields.password}</label>
-        <input name="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input name="password" type="password" required placeholder={dict.fields.password} value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
-      <CodeFields
-        dict={dict}
-        code={code}
-        setCode={setCode}
-        cooldown={state.cooldown}
-        preview={state.preview}
-        onSend={() => requestCode(email, "login", dict, state, setCode)}
-      />
+      <div className="auth-extra">
+        <label>
+          <input type="checkbox" name="remember" /> {dict.rememberMe}
+        </label>
+        <Link href="/forgot-password">{dict.forgot}</Link>
+      </div>
       {state.error ? <div className="notice error">{state.error}</div> : null}
-      {state.info && !state.preview ? <div className="notice">{state.info}</div> : null}
-      <div className="auth-actions">
-        <button disabled={state.pending}>{dict.signIn}</button>
-        <Link className="btn secondary" href="/register">
-          {dict.register}
-        </Link>
-        <Link className="btn secondary" href="/forgot-password">
-          {dict.forgot}
-        </Link>
-      </div>
+      <button className="orange" disabled={state.pending} style={{ width: "100%" }}>
+        {dict.signIn}
+      </button>
+      <p style={{ marginTop: 16 }}>
+        <Link href="/register">{dict.noAccount}</Link>
+      </p>
     </form>
   );
 }

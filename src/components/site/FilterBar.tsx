@@ -5,27 +5,21 @@ export function FilterBar({
   dict,
   action,
   values,
-  types,
 }: {
   dict: Dictionary;
   action: string;
   values: Record<string, string | undefined>;
-  types: Array<{ slug: string; name: string }>;
+  types?: Array<{ slug: string; name: string }>;
 }) {
   return (
-    <form className="panel" action={action} method="get">
+    <form action={action} method="get">
       {values.kind ? <input type="hidden" name="kind" value={values.kind} /> : null}
       {values.scope ? <input type="hidden" name="scope" value={values.scope} /> : null}
+      {values.type ? <input type="hidden" name="type" value={values.type} /> : null}
       <div className="filter-bar">
         <input name="q" placeholder={dict.searchPlaceholder} defaultValue={values.q || ""} />
-        <select name="type" defaultValue={values.type || ""}>
-          <option value="">{dict.fields.shipType}</option>
-          {types.map((type) => (
-            <option key={type.slug} value={type.slug}>
-              {type.name}
-            </option>
-          ))}
-        </select>
+        <input name="yearFrom" placeholder={dict.fields.yearFrom} defaultValue={values.yearFrom || ""} />
+        <input name="yearTo" placeholder={dict.fields.yearTo} defaultValue={values.yearTo || ""} />
         <select name="class" defaultValue={values.class || ""}>
           <option value="">{dict.fields.classSociety}</option>
           {CLASS_SOCIETIES.map((item) => (
@@ -53,7 +47,14 @@ export function FilterBar({
           ))}
         </select>
       </div>
-      <button type="submit">{dict.searchShips}</button>
+      <div className="filter-actions">
+        <a className="btn secondary" href={action}>
+          {dict.reset}
+        </a>
+        <button className="orange" type="submit">
+          {dict.filter}
+        </button>
+      </div>
     </form>
   );
 }

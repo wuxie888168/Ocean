@@ -2,15 +2,25 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { fail, ok, readJson } from "@/lib/http";
 import { nextCode } from "@/lib/listings";
+import { refreshOpenAuctions } from "@/lib/auction";
 
 export async function GET() {
   const session = await requireAdmin(["ADMINISTRATOR", "EDITOR"]);
   if (!session) return fail("Unauthorized", 401);
+  await refreshOpenAuctions();
   const rows = await prisma.auctionLot.findMany({
     include: { shipType: true, applications: { include: { member: true } }, bids: true },
     orderBy: { updatedAt: "desc" },
   });
-  return ok(rows);
+  return ok(
+    rows.map((row) => ({
+      ...row,
+      applications: row.applications.map((app) => ({
+        ...app,
+        member: { id: app.member.id, code: app.member.code, name: app.member.name, email: app.member.email },
+      })),
+    })),
+  );
 }
 
 export async function POST(request: Request) {

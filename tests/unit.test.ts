@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { canSeeContact, canSeePrice, maskPrice, maskText } from "../src/lib/mask";
 import { formatListingCode, nextSeqFromCodes } from "../src/lib/codes";
 import { canTransitListing, listingWhere, parseListingFilters } from "../src/lib/filters";
+import { canTransitInquiry, canTransitKyc, canTransitPurchase, nextListingStatuses } from "../src/lib/status";
 import { canPlaceBid, resolveAuctionClose } from "../src/lib/auction-rules";
 
 describe("masking", () => {
@@ -36,6 +37,13 @@ describe("codes and filters", () => {
   it("allows review status transitions", () => {
     expect(canTransitListing("PENDING", "PUBLISHED")).toBe(true);
     expect(canTransitListing("DRAFT", "SOLD")).toBe(false);
+    expect(nextListingStatuses("PENDING")).toEqual(["PUBLISHED", "REJECTED", "DRAFT"]);
+    expect(canTransitPurchase("PENDING", "SOLD")).toBe(false);
+    expect(canTransitPurchase("PUBLISHED", "CLOSED")).toBe(true);
+    expect(canTransitInquiry("NEW", "COMPLETED")).toBe(false);
+    expect(canTransitInquiry("NEW", "PROCESSING")).toBe(true);
+    expect(canTransitKyc("PENDING", "APPROVED")).toBe(true);
+    expect(canTransitKyc("NONE", "APPROVED")).toBe(false);
   });
 });
 

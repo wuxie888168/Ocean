@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
-import { consumeEmailCode, cookieOptions, createMemberSession, verifyPassword } from "@/lib/auth";
+import { cookieOptions, createMemberSession, verifyPassword } from "@/lib/auth";
 import { MEMBER_COOKIE } from "@/lib/constants";
 import { fail, ok, readJson } from "@/lib/http";
 import { getMemberAccess } from "@/lib/settings";
@@ -16,10 +16,6 @@ export async function POST(request: Request) {
     return fail("Invalid email or password", 401);
   }
   if (member.status !== "ACTIVE") return fail("This account is disabled", 403);
-  if (access.emailCodeEnabled) {
-    const valid = await consumeEmailCode(email, "login", (body.code || "").trim());
-    if (!valid) return fail("Invalid verification code");
-  }
   const sessionId = await createMemberSession(member);
   (await cookies()).set(MEMBER_COOKIE, sessionId, cookieOptions());
   return ok({ id: member.id, name: member.name, email: member.email, code: member.code });

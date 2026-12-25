@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { fail, ok, readJson } from "@/lib/http";
 import { invalidatePublicCache } from "@/lib/settings";
+import { canTransitContent } from "@/lib/status";
 
 export async function GET(_request: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireAdmin(["ADMINISTRATOR", "EDITOR"]);
@@ -17,6 +18,8 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
   const session = await requireAdmin(["ADMINISTRATOR", "EDITOR"]);
   if (!session) return fail("Unauthorized", 401);
   const { id } = await ctx.params;
+  const current = await prisma.content.findUnique({ where: { id } });
+  if (!current) return fail("Not found", 404);
   const body = await readJson<{
     name?: string;
     subtitle?: string;
@@ -36,6 +39,9 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
       priceLabel?: string;
     }>;
   }>(request);
+  if (body.status && !canTransitContent(current.status, body.status)) {
+    return fail(`Cannot change content status from ${current.status} to ${body.status}`);
+  }
   const row = await prisma.content.update({
     where: { id },
     data: {

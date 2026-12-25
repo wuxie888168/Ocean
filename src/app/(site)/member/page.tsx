@@ -47,7 +47,7 @@ export default async function MemberPage() {
                   <tr key={row.id}>
                     <td>{row.code}</td>
                     <td>{row.targetName || "-"}</td>
-                    <td>{row.status}</td>
+                    <td>{dict.inquiryStatus[row.status as keyof typeof dict.inquiryStatus] || row.status}</td>
                     <td>{row.createdAt.toISOString().slice(0, 10)}</td>
                   </tr>
                 ))}

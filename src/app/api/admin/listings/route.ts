@@ -4,6 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { nextCode } from "@/lib/listings";
 import { fail, ok, readJson } from "@/lib/http";
+import { invalidatePublicCache } from "@/lib/settings";
+
+const listingInclude = {
+  shipType: true,
+  member: { select: { id: true, code: true, name: true, email: true, level: true } },
+} as const;
 
 export async function GET(request: NextRequest) {
   const session = await requireAdmin(["ADMINISTRATOR", "EDITOR"]);
@@ -15,9 +21,18 @@ export async function GET(request: NextRequest) {
     where: {
       ...(kind ? { kind } : {}),
       ...(status ? { status } : {}),
-      ...(q ? { OR: [{ code: { contains: q } }, { title: { contains: q } }] } : {}),
+      ...(q
+        ? {
+            OR: [
+              { code: { contains: q } },
+              { title: { contains: q } },
+              { vesselName: { contains: q } },
+              { shipType: { nameZh: { contains: q } } },
+            ],
+          }
+        : {}),
     },
-    include: { shipType: true, member: true },
+    include: listingInclude,
     orderBy: { updatedAt: "desc" },
   });
   return ok(rows);
@@ -60,6 +75,8 @@ export async function POST(request: Request) {
       contactEmail: String(body.contactEmail || ""),
       publishedAt: new Date(),
     },
+    include: listingInclude,
   });
+  await invalidatePublicCache();
   return ok(row, 201);
 }
